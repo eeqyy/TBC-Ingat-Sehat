@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build & framework outputs
+.next/
+.expo/
+dist/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# SDD / scratch
+.superpowers/
+
+# OS & logs
+.DS_Store
+pnpm-debug.log*
