@@ -6,3 +6,4 @@ export * from './adherence';
 export * from './qr';
 export * from './messages';
 export * from './media';
+export * from './supabase';

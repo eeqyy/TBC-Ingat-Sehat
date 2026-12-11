@@ -13,9 +13,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "^5.7.3",
     "vitest": "^3.0.0"
   }
