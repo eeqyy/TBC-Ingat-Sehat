@@ -2,12 +2,30 @@
 // Invokes public.evaluate_medication_schedules() using SUPABASE_SERVICE_ROLE_KEY
 // so minute-15 reminders, minute-30 PMO escalations, and midnight WIB missed closures
 // still run even when the patient's phone is powered off or offline.
+//
+// Authentication: validates dedicated `x-cron-secret` header against `CRON_SECRET`
+// (failing closed if `CRON_SECRET` is unset) so it does not collide with Supabase's
+// Edge Function JWT verification on the `Authorization` header.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json',
 };
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const aBytes = encoder.encode(a);
+  const bBytes = encoder.encode(b);
+  if (aBytes.length !== bBytes.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < aBytes.length; i += 1) {
+    diff |= aBytes[i] ^ bBytes[i];
+  }
+  return diff === 0;
+}
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST' && req.method !== 'GET') {
@@ -17,15 +35,23 @@ Deno.serve(async (req: Request): Promise<Response> => {
     );
   }
 
-  const cronSecret = Deno.env.get('CRON_SECRET');
-  if (cronSecret) {
-    const authHeader = req.headers.get('Authorization') ?? '';
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return new Response(
-        JSON.stringify({ ok: false, error: 'Unauthorized' }),
-        { status: 401, headers: JSON_HEADERS },
-      );
-    }
+  const cronSecret = Deno.env.get('CRON_SECRET')?.trim();
+  if (!cronSecret) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: 'CRON_SECRET environment variable is required',
+      }),
+      { status: 500, headers: JSON_HEADERS },
+    );
+  }
+
+  const providedSecret = req.headers.get('x-cron-secret')?.trim() ?? '';
+  if (!providedSecret || !timingSafeEqual(providedSecret, cronSecret)) {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'Unauthorized' }),
+      { status: 401, headers: JSON_HEADERS },
+    );
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');

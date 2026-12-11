@@ -54,6 +54,11 @@ describe('Supabase initial schema migration contract', () => {
     expect(normalized).toMatch(
       /create\s+index\s+if\s+not\s+exists\s+\w+\s+on\s+public\.profiles\s*\(\s*patient_code\s*\)/,
     );
+    expect(normalized).toMatch(
+      /create\s+unique\s+index\s+if\s+not\s+exists\s+\w+\s+on\s+public\.profiles\s*\(\s*lower\s*\(\s*email\s*\)\s*\)/,
+    );
+    expect(normalized).toContain('validate_treatment_schedule_fields');
+    expect(normalized).toContain('pg_timezone_names');
   });
 
   it('enables Supabase Realtime for treatment_schedules, medication_logs, and pmo_links', () => {
@@ -111,6 +116,13 @@ describe('Supabase RLS and SECURITY DEFINER RPC contract', () => {
     expect(sql).toMatch(
       /for\s+update[\s\S]*?with\s+check\s*\([\s\S]*?auth\.uid\(\)\s*=\s*id[\s\S]*?role\s*=\s*public\.get_my_role\(\)/,
     );
+    expect(sql).toContain('prevent_profile_identity_mutation');
+    expect(sql).toMatch(/new\.email\s+is\s+distinct\s+from\s+old\.email/);
+    expect(sql).toMatch(/new\.patient_code\s+is\s+distinct\s+from\s+old\.patient_code/);
+    expect(sql).toMatch(/new\.created_at\s+is\s+distinct\s+from\s+old\.created_at/);
+    expect(sql).toMatch(
+      /p_patient_id\s*=\s*auth\.uid\(\)\s+or\s+p_pmo_id\s*=\s*auth\.uid\(\)\s+or\s+public\.get_my_role\(\)\s*=\s*'doctor'/,
+    );
     expect(sql).toMatch(/is_linked_active_pmo\s*\(\s*auth\.uid\(\)\s*,\s*id\s*\)/);
     expect(sql).toMatch(/is_linked_active_pmo\s*\(\s*id\s*,\s*auth\.uid\(\)\s*\)/);
 
@@ -142,6 +154,10 @@ describe('Supabase RLS and SECURITY DEFINER RPC contract', () => {
     );
 
     expect(sql).toContain('at time zone');
+    expect(sql).toContain('pg_timezone_names');
+    expect(sql).toContain('exception');
+    expect(sql).toContain('when others then');
+    expect(sql).toContain("'skipped_schedules'");
     expect(sql).toContain('on conflict (patient_id, pmo_id) do update');
     expect(sql).toContain("status = 'missed'");
     expect(sql).toContain("status = 'reminded_15'");
@@ -164,11 +180,15 @@ describe('Supabase seed and escalation cron Edge Function contract', () => {
     expect(lower).toContain('provisioned_role');
   });
 
-  it('invokes evaluate_medication_schedules using SUPABASE_SERVICE_ROLE_KEY in Edge Function', () => {
+  it('invokes evaluate_medication_schedules using SUPABASE_SERVICE_ROLE_KEY and fails closed on x-cron-secret', () => {
     const ts = readSql(CRON_FN_PATH);
 
     expect(ts).toContain('SUPABASE_URL');
     expect(ts).toContain('SUPABASE_SERVICE_ROLE_KEY');
     expect(ts).toContain("rpc('evaluate_medication_schedules')");
+    expect(ts).toContain('CRON_SECRET');
+    expect(ts).toContain("req.headers.get('x-cron-secret')");
+    expect(ts).not.toContain("req.headers.get('Authorization')");
+    expect(ts).toContain('CRON_SECRET environment variable is required');
   });
 });

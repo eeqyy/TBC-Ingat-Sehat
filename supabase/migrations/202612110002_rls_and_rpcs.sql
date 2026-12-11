@@ -29,7 +29,12 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (
+  select (
+    p_patient_id = auth.uid()
+    or p_pmo_id = auth.uid()
+    or public.get_my_role() = 'doctor'
+  )
+  and exists (
     select 1
     from public.pmo_links
     where patient_id = p_patient_id
@@ -233,6 +238,31 @@ create policy "profiles_update_own_non_role"
     auth.uid() = id
     and role = public.get_my_role()
   );
+
+-- Anti-hijacking: prevent authenticated users from mutating immutable identity fields on profiles
+create or replace function public.prevent_profile_identity_mutation()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user in ('authenticated', 'anon')
+     or auth.role() = 'authenticated' then
+    if new.role is distinct from old.role
+       or new.email is distinct from old.email
+       or new.patient_code is distinct from old.patient_code
+       or new.created_at is distinct from old.created_at then
+      raise exception 'Tidak diperbolehkan mengubah role, email, patient_code, atau created_at secara langsung.'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_profiles_immutable_identity on public.profiles;
+create trigger trg_profiles_immutable_identity
+  before update on public.profiles
+  for each row execute function public.prevent_profile_identity_mutation();
 
 -- ---------------------------------------------------------------------------
 -- 5. RLS Policies: treatment_schedules
@@ -782,107 +812,126 @@ declare
   v_reminded_count integer := 0;
   v_escalated_count integer := 0;
   v_missed_count integer := 0;
+  v_skipped_count integer := 0;
 begin
   for v_schedule in
     select *
     from public.treatment_schedules
     where is_active = true
   loop
-    v_tz := coalesce(nullif(v_schedule.timezone, ''), 'Asia/Jakarta');
-    v_today_local := (now() at time zone v_tz)::date;
-
-    -- Close previous local days' non-taken real logs as 'missed'
-    update public.medication_logs
-    set status = 'missed',
-        updated_at = now()
-    where schedule_id = v_schedule.id
-      and is_demo = false
-      and log_date < v_today_local
-      and status <> 'taken'
-      and status <> 'missed';
-
-    get diagnostics v_rows = row_count;
-    v_missed_count := v_missed_count + v_rows;
-
-    -- Determine whether today is within the treatment window and scheduled
-    v_day_number := (v_today_local - v_schedule.start_date) + 1;
-
-    if v_day_number >= 1 and v_day_number <= v_schedule.duration_days then
-      if v_day_number <= v_schedule.intensive_days then
-        v_freq_type := v_schedule.intensive_frequency_type;
-        v_freq_days := v_schedule.intensive_frequency_days;
+    begin
+      -- Validate timezone against pg_timezone_names, falling back safely to Asia/Jakarta
+      if v_schedule.timezone is not null and exists (
+        select 1 from pg_timezone_names where name = v_schedule.timezone
+      ) then
+        v_tz := v_schedule.timezone;
       else
-        v_freq_type := v_schedule.continuation_frequency_type;
-        v_freq_days := v_schedule.continuation_frequency_days;
+        v_tz := 'Asia/Jakarta';
       end if;
 
-      v_dow := extract(dow from v_today_local)::int;
-      v_is_due_today := (v_freq_type = 'daily') or (v_dow = any(v_freq_days));
+      v_today_local := (now() at time zone v_tz)::date;
 
-      if v_is_due_today then
-        foreach v_slot_time in array v_schedule.reminder_times loop
-          v_scheduled_at := ((v_today_local::text || ' ' || v_slot_time)::timestamp at time zone v_tz);
+      -- Close previous local days' non-taken real logs as 'missed'
+      update public.medication_logs
+      set status = 'missed',
+          updated_at = now()
+      where schedule_id = v_schedule.id
+        and is_demo = false
+        and log_date < v_today_local
+        and status <> 'taken'
+        and status <> 'missed';
 
-          if now() >= v_scheduled_at + interval '30 minutes' then
-            v_initial_status := 'escalated_30';
-          elsif now() >= v_scheduled_at + interval '15 minutes' then
-            v_initial_status := 'reminded_15';
-          else
-            v_initial_status := 'pending';
-          end if;
+      get diagnostics v_rows = row_count;
+      v_missed_count := v_missed_count + v_rows;
 
-          insert into public.medication_logs (
-            schedule_id,
-            patient_id,
-            log_date,
-            scheduled_time,
-            scheduled_at,
-            status,
-            is_demo
-          )
-          values (
-            v_schedule.id,
-            v_schedule.patient_id,
-            v_today_local,
-            v_slot_time,
-            v_scheduled_at,
-            v_initial_status,
-            false
-          )
-          on conflict (schedule_id, log_date, scheduled_time, is_demo) do nothing;
+      -- Determine whether today is within the treatment window and scheduled
+      v_day_number := (v_today_local - v_schedule.start_date) + 1;
 
-          get diagnostics v_rows = row_count;
-          v_created_count := v_created_count + v_rows;
-        end loop;
+      if v_day_number >= 1 and v_day_number <= v_schedule.duration_days then
+        if v_day_number <= v_schedule.intensive_days then
+          v_freq_type := v_schedule.intensive_frequency_type;
+          v_freq_days := v_schedule.intensive_frequency_days;
+        else
+          v_freq_type := v_schedule.continuation_frequency_type;
+          v_freq_days := v_schedule.continuation_frequency_days;
+        end if;
+
+        v_dow := extract(dow from v_today_local)::int;
+        v_is_due_today := (v_freq_type = 'daily') or (v_dow = any(v_freq_days));
+
+        if v_is_due_today then
+          foreach v_slot_time in array v_schedule.reminder_times loop
+            if v_slot_time is null or v_slot_time !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
+              continue;
+            end if;
+
+            v_scheduled_at := ((v_today_local::text || ' ' || v_slot_time)::timestamp at time zone v_tz);
+
+            if now() >= v_scheduled_at + interval '30 minutes' then
+              v_initial_status := 'escalated_30';
+            elsif now() >= v_scheduled_at + interval '15 minutes' then
+              v_initial_status := 'reminded_15';
+            else
+              v_initial_status := 'pending';
+            end if;
+
+            insert into public.medication_logs (
+              schedule_id,
+              patient_id,
+              log_date,
+              scheduled_time,
+              scheduled_at,
+              status,
+              is_demo
+            )
+            values (
+              v_schedule.id,
+              v_schedule.patient_id,
+              v_today_local,
+              v_slot_time,
+              v_scheduled_at,
+              v_initial_status,
+              false
+            )
+            on conflict (schedule_id, log_date, scheduled_time, is_demo) do nothing;
+
+            get diagnostics v_rows = row_count;
+            v_created_count := v_created_count + v_rows;
+          end loop;
+        end if;
       end if;
-    end if;
 
-    -- Escalate today's non-taken real logs at >= +30 minutes
-    update public.medication_logs
-    set status = 'escalated_30',
-        updated_at = now()
-    where schedule_id = v_schedule.id
-      and is_demo = false
-      and log_date = v_today_local
-      and status in ('pending', 'reminded_15')
-      and now() >= scheduled_at + interval '30 minutes';
+      -- Escalate today's non-taken real logs at >= +30 minutes
+      update public.medication_logs
+      set status = 'escalated_30',
+          updated_at = now()
+      where schedule_id = v_schedule.id
+        and is_demo = false
+        and log_date = v_today_local
+        and status in ('pending', 'reminded_15')
+        and now() >= scheduled_at + interval '30 minutes';
 
-    get diagnostics v_rows = row_count;
-    v_escalated_count := v_escalated_count + v_rows;
+      get diagnostics v_rows = row_count;
+      v_escalated_count := v_escalated_count + v_rows;
 
-    -- Remind today's pending real logs at >= +15 minutes and < +30 minutes
-    update public.medication_logs
-    set status = 'reminded_15',
-        updated_at = now()
-    where schedule_id = v_schedule.id
-      and is_demo = false
-      and log_date = v_today_local
-      and status = 'pending'
-      and now() >= scheduled_at + interval '15 minutes'
-      and now() < scheduled_at + interval '30 minutes';
+      -- Remind today's pending real logs at >= +15 minutes and < +30 minutes
+      update public.medication_logs
+      set status = 'reminded_15',
+          updated_at = now()
+      where schedule_id = v_schedule.id
+        and is_demo = false
+        and log_date = v_today_local
+        and status = 'pending'
+        and now() >= scheduled_at + interval '15 minutes'
+        and now() < scheduled_at + interval '30 minutes';
 
-    get diagnostics v_rows = row_count;
-    v_reminded_count := v_reminded_count + v_rows;
+      get diagnostics v_rows = row_count;
+      v_reminded_count := v_reminded_count + v_rows;
+    exception
+      when others then
+        v_skipped_count := v_skipped_count + 1;
+        raise warning 'evaluate_medication_schedules skipped schedule %: %', v_schedule.id, sqlerrm;
+    end;
   end loop;
 
   -- Safety sweep: close prior-day non-taken real logs even for deactivated schedules
@@ -892,7 +941,12 @@ begin
   from public.treatment_schedules s
   where ml.schedule_id = s.id
     and ml.is_demo = false
-    and ml.log_date < (now() at time zone coalesce(nullif(s.timezone, ''), 'Asia/Jakarta'))::date
+    and ml.log_date < (
+      now() at time zone coalesce(
+        (select name from pg_timezone_names where name = s.timezone),
+        'Asia/Jakarta'
+      )
+    )::date
     and ml.status <> 'taken'
     and ml.status <> 'missed';
 
@@ -904,7 +958,8 @@ begin
     'created', v_created_count,
     'reminded_15', v_reminded_count,
     'escalated_30', v_escalated_count,
-    'missed', v_missed_count
+    'missed', v_missed_count,
+    'skipped_schedules', v_skipped_count
   );
 end;
 $$;

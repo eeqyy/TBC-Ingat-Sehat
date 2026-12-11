@@ -35,7 +35,7 @@ create table if not exists public.profiles (
 create index if not exists idx_profiles_nik on public.profiles (nik);
 create index if not exists idx_profiles_patient_code on public.profiles (patient_code);
 create index if not exists idx_profiles_role on public.profiles (role);
-create index if not exists idx_profiles_email_lower on public.profiles (lower(email));
+create unique index if not exists uq_profiles_email_lower on public.profiles (lower(email));
 
 -- ---------------------------------------------------------------------------
 -- 2. treatment_schedules (two-phase TB treatment plan assigned by doctor)
@@ -85,6 +85,37 @@ create unique index if not exists uq_treatment_schedules_active_patient
 
 create index if not exists idx_treatment_schedules_patient_id
   on public.treatment_schedules (patient_id);
+
+-- Validate treatment_schedules timezone (against pg_timezone_names) and HH:MM reminder_times
+create or replace function public.validate_treatment_schedule_fields()
+returns trigger
+language plpgsql
+as $$
+declare
+  v_slot text;
+begin
+  if new.timezone is null or not exists (
+    select 1 from pg_timezone_names where name = new.timezone
+  ) then
+    raise exception 'Zona waktu jadwal tidak valid: %', coalesce(new.timezone, '<null>')
+      using errcode = '22023';
+  end if;
+
+  foreach v_slot in array new.reminder_times loop
+    if v_slot is null or v_slot !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
+      raise exception 'Format jam pengingat harus HH:MM (24 jam), ditemukan: %', coalesce(v_slot, '<null>')
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_treatment_schedules_validate_fields on public.treatment_schedules;
+create trigger trg_treatment_schedules_validate_fields
+  before insert or update on public.treatment_schedules
+  for each row execute function public.validate_treatment_schedule_fields();
 
 drop trigger if exists trg_treatment_schedules_updated_at on public.treatment_schedules;
 create trigger trg_treatment_schedules_updated_at
