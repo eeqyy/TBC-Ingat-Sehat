@@ -413,7 +413,7 @@ export function PatientSearchTable({ patients, now }: PatientSearchTableProps) {
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
                     isSelected
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-white text-[#0F766E]'
                       : 'bg-white text-[#334155] ring-1 ring-[#CBD5E1]'
                   }`}
                 >

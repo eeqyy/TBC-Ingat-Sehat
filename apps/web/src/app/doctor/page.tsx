@@ -15,6 +15,7 @@ import {
   PatientSearchTable,
   type DoctorPatientItem,
 } from './components/PatientSearchTable';
+import { fetchAllNonDemoLogs } from './lib/fetch-logs';
 
 type RealtimeStatus = 'connecting' | 'live' | 'error';
 
@@ -52,7 +53,7 @@ export default function DoctorDashboardPage() {
 
     try {
       const supabase = createBrowserSupabaseClient();
-      const [profilesRes, schedulesRes, logsRes] = await Promise.all([
+      const [profilesRes, schedulesRes] = await Promise.all([
         supabase
           .from('profiles')
           .select('*')
@@ -62,10 +63,6 @@ export default function DoctorDashboardPage() {
           .from('treatment_schedules')
           .select('*')
           .eq('is_active', true),
-        supabase
-          .from('medication_logs')
-          .select('*')
-          .eq('is_demo', false),
       ]);
 
       if (profilesRes.error) {
@@ -74,15 +71,15 @@ export default function DoctorDashboardPage() {
       if (schedulesRes.error) {
         throw new Error(schedulesRes.error.message);
       }
-      if (logsRes.error) {
-        throw new Error(logsRes.error.message);
-      }
+
+      const activeSchedules = (schedulesRes.data ?? []) as TreatmentSchedule[];
+      const activeScheduleIds = activeSchedules.map((schedule) => schedule.id);
+      const realLogs = await fetchAllNonDemoLogs(supabase, {
+        scheduleIds: activeScheduleIds,
+      });
 
       setProfiles((profilesRes.data ?? []) as Profile[]);
-      setSchedules((schedulesRes.data ?? []) as TreatmentSchedule[]);
-      const realLogs = ((logsRes.data ?? []) as MedicationLog[]).filter(
-        (log) => !log.is_demo,
-      );
+      setSchedules(activeSchedules);
       setLogs(realLogs);
     } catch (err) {
       const message =
@@ -152,6 +149,27 @@ export default function DoctorDashboardPage() {
             );
             return upsertById(withoutOldPatientActive, nextSchedule);
           });
+
+          if (nextSchedule.is_active) {
+            void fetchAllNonDemoLogs(supabase, {
+              scheduleIds: [nextSchedule.id],
+            })
+              .then((scheduleLogs) => {
+                if (scheduleLogs.length === 0) {
+                  return;
+                }
+                setLogs((prev) => {
+                  let updated = prev;
+                  for (const log of scheduleLogs) {
+                    updated = upsertById(updated, log);
+                  }
+                  return updated;
+                });
+              })
+              .catch(() => {
+                // Realtime medication_logs channel will continue delivering subsequent updates
+              });
+          }
         },
       )
       .on(
@@ -295,7 +313,7 @@ export default function DoctorDashboardPage() {
           <button
             type="button"
             onClick={() => void fetchDashboardData(true)}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-[#D97706] px-4 text-sm font-bold text-white hover:bg-[#B45309]"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-[#B45309] px-4 text-sm font-bold text-white hover:bg-[#92400E]"
           >
             Coba Lagi
           </button>
