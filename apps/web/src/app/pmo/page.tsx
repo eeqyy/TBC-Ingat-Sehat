@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -123,6 +130,7 @@ export default function PmoHomePage() {
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(
     null,
   );
+  const selectedPatientIdRef = useRef<string | null>(null);
   const [schedule, setSchedule] = useState<TreatmentSchedule | null>(null);
   const [logs, setLogs] = useState<MedicationLog[]>([]);
 
@@ -212,12 +220,17 @@ export default function PmoHomePage() {
     void loadPmoDashboard();
   }, [loadPmoDashboard]);
 
+  useEffect(() => {
+    selectedPatientIdRef.current = selectedPatientId;
+  }, [selectedPatientId]);
+
   // Subscribe to pmo_links updates for this PMO
   useEffect(() => {
     if (!pmoProfile?.id) {
       return;
     }
 
+    let isCancelled = false;
     const supabase = createBrowserSupabaseClient();
     const channel = supabase
       .channel(`pmo-links-${pmoProfile.id}`)
@@ -232,23 +245,32 @@ export default function PmoHomePage() {
         () => {
           void fetchLinkedPatients(supabase, pmoProfile.id)
             .then((patients) => {
+              if (isCancelled) {
+                return;
+              }
               setLinkedPatients(patients);
-              setSelectedPatientId((prev) => {
-                if (
-                  prev &&
-                  patients.some((entry) => entry.link.patient_id === prev)
-                ) {
-                  return prev;
-                }
-                const nextId = patients[0]?.link.patient_id ?? null;
-                if (nextId) {
-                  void loadSelectedPatientData(nextId);
-                } else {
-                  setSchedule(null);
-                  setLogs([]);
-                }
-                return nextId;
-              });
+              const currentSelectedId = selectedPatientIdRef.current;
+              const stillExists = Boolean(
+                currentSelectedId &&
+                  patients.some(
+                    (entry) => entry.link.patient_id === currentSelectedId,
+                  ),
+              );
+
+              if (stillExists) {
+                return;
+              }
+
+              const nextId = patients[0]?.link.patient_id ?? null;
+              selectedPatientIdRef.current = nextId;
+              setSelectedPatientId(nextId);
+
+              if (nextId) {
+                void loadSelectedPatientData(nextId);
+              } else {
+                setSchedule(null);
+                setLogs([]);
+              }
             })
             .catch(() => {});
         },
@@ -256,6 +278,7 @@ export default function PmoHomePage() {
       .subscribe();
 
     return () => {
+      isCancelled = true;
       void supabase.removeChannel(channel);
     };
   }, [pmoProfile?.id, loadSelectedPatientData]);

@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -559,6 +560,77 @@ describe('PMO Portal (/pmo/*)', () => {
       await screen.findByText(/kontrol ulang tiap dua pekan\./i),
     ).toBeInTheDocument();
     expect(screen.getByText(/fase lanjutan/i)).toBeInTheDocument();
+  });
+
+  it('handles pmo_links Realtime revocation cleanly under StrictMode by switching to next patient and clearing when empty without duplicate loads', async () => {
+    let currentLinks = [MOCK_LINK_1, MOCK_LINK_2];
+    let currentProfiles = [MOCK_PATIENT_1, MOCK_PATIENT_2];
+
+    mockPmoLinksOrder.mockImplementation(() =>
+      Promise.resolve({ data: currentLinks, error: null }),
+    );
+    mockPatientProfilesIn.mockImplementation(() =>
+      Promise.resolve({ data: currentProfiles, error: null }),
+    );
+    mockScheduleMaybeSingle.mockImplementation((patientId: string) =>
+      Promise.resolve({
+        data: patientId === 'patient-2' ? MOCK_SCHEDULE_2 : MOCK_SCHEDULE_1,
+        error: null,
+      }),
+    );
+
+    render(
+      <StrictMode>
+        <PmoHomePage />
+      </StrictMode>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: /ibu siti aminah/i }),
+    ).toBeInTheDocument();
+
+    const pmoLinksHandler = realtimeHandlers.get('pmo_links');
+    expect(pmoLinksHandler).toBeDefined();
+
+    mockScheduleMaybeSingle.mockClear();
+
+    // Revoke currently selected patient-1 -> switches cleanly to patient-2
+    currentLinks = [MOCK_LINK_2];
+    currentProfiles = [MOCK_PATIENT_2];
+
+    act(() => {
+      pmoLinksHandler?.({
+        eventType: 'UPDATE',
+        new: { ...MOCK_LINK_1, status: 'revoked' },
+      });
+    });
+
+    expect(
+      await screen.findByRole('heading', { name: /pak dedi kusuma/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/kontrol ulang tiap dua pekan\./i),
+    ).toBeInTheDocument();
+    expect(mockScheduleMaybeSingle).toHaveBeenCalledTimes(1);
+    expect(mockScheduleMaybeSingle).toHaveBeenCalledWith('patient-2');
+
+    // Revoke remaining patient-2 -> clears to empty connect-patient state
+    currentLinks = [];
+    currentProfiles = [];
+
+    act(() => {
+      pmoLinksHandler?.({
+        eventType: 'UPDATE',
+        new: { ...MOCK_LINK_2, status: 'revoked' },
+      });
+    });
+
+    expect(
+      await screen.findByRole('heading', { name: /hubungkan dengan pasien/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /pak dedi kusuma/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders PmoCalendarPage with non-demo paginated logs, ComplianceCalendar, and unlocked WEEKLY_BADGES count', async () => {
