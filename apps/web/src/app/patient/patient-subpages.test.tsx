@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -435,6 +435,25 @@ describe('Patient subpages', () => {
       expect(await screen.findByText(customVideo.title)).toBeInTheDocument();
       expect(screen.getByText(customVideo.description)).toBeInTheDocument();
     });
+
+    it('renders fallback notice when the <source> media error event fires', async () => {
+      const { container } = render(<PatientEducationPage />);
+
+      expect(
+        await screen.findByText(DEFAULT_EDUCATION_VIDEOS[0].title),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(/berkas video belum diunggah pada perangkat ini/i),
+      ).not.toBeInTheDocument();
+
+      const firstSource = container.querySelector('video source');
+      expect(firstSource).not.toBeNull();
+      fireEvent.error(firstSource!);
+
+      expect(
+        await screen.findByText(/berkas video belum diunggah pada perangkat ini/i),
+      ).toBeInTheDocument();
+    });
   });
 
   describe('/patient/pmo', () => {
@@ -459,6 +478,16 @@ describe('Patient subpages', () => {
 
       expect(
         await screen.findByText(/bukan qr akun pmo/i),
+      ).toBeInTheDocument();
+      expect(mockLinkPmoByEmail).not.toHaveBeenCalled();
+
+      // 1b) Reject random external URL without calling linkPmoByEmail
+      await user.clear(pmoInput);
+      await user.type(pmoInput, 'https://example.com');
+      await user.click(submitBtn);
+
+      expect(
+        await screen.findByText(/kode qr tidak dikenali/i),
       ).toBeInTheDocument();
       expect(mockLinkPmoByEmail).not.toHaveBeenCalled();
 

@@ -228,10 +228,13 @@ export default function PatientEducationPage() {
                     width={1280}
                     height={720}
                     poster={video.thumbnail_url || undefined}
-                    onError={() => markVideoUnavailable(video.id)}
                     className="aspect-video w-full bg-[#0F172A] object-cover"
                   >
-                    <source src={video.video_url} type="video/mp4" />
+                    <source
+                      src={video.video_url}
+                      type="video/mp4"
+                      onError={() => markVideoUnavailable(video.id)}
+                    />
                     {video.subtitle_vtt_url ? (
                       <track
                         kind="subtitles"
