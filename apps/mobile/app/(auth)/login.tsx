@@ -68,6 +68,7 @@ export default function LoginScreen() {
     }
 
     setIsSubmitting(true);
+    let hasSignedIn = false;
     try {
       const { data, error } = await mobileSupabase.auth.signInWithPassword({
         email: normalizedEmail,
@@ -81,6 +82,8 @@ export default function LoginScreen() {
         return;
       }
 
+      hasSignedIn = true;
+
       const { data: profile, error: profileError } = await mobileSupabase
         .from('profiles')
         .select('role')
@@ -88,6 +91,11 @@ export default function LoginScreen() {
         .maybeSingle();
 
       if (profileError || !profile || !isUserRole(profile.role)) {
+        try {
+          await mobileSupabase.auth.signOut();
+        } catch {
+          // Best-effort cleanup so no orphan session remains in AsyncStorage.
+        }
         setErrorMessage(
           'Peran akun belum dapat dimuat. Silakan hubungi petugas Puskesmas atau admin.',
         );
@@ -96,6 +104,13 @@ export default function LoginScreen() {
 
       router.replace(getInitialRouteForRole(profile.role) as Href);
     } catch (err) {
+      if (hasSignedIn) {
+        try {
+          await mobileSupabase.auth.signOut();
+        } catch {
+          // Best-effort cleanup so no orphan session remains in AsyncStorage.
+        }
+      }
       const message =
         err instanceof Error
           ? err.message

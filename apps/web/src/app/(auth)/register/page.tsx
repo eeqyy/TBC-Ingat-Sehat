@@ -90,8 +90,9 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       const supabase = createBrowserSupabaseClient();
-      const { error } = await supabase.auth.signUp({
-        email: parsed.data.email.toLowerCase(),
+      const normalizedEmail = parsed.data.email.toLowerCase();
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
         password: parsed.data.password,
         options: {
           data: {
@@ -106,6 +107,26 @@ export default function RegisterPage() {
 
       if (error) {
         setSubmitError(mapSignUpErrorMessage(error.message));
+        return;
+      }
+
+      let activeSession = data?.session ?? null;
+      if (!activeSession) {
+        try {
+          const { data: signInData } = await supabase.auth.signInWithPassword({
+            email: normalizedEmail,
+            password: parsed.data.password,
+          });
+          activeSession = signInData?.session ?? null;
+        } catch {
+          activeSession = null;
+        }
+      }
+
+      if (!activeSession) {
+        setSubmitError(
+          'Akun berhasil dibuat. Silakan cek email Anda atau minta admin menonaktifkan konfirmasi email di Supabase sebelum masuk.',
+        );
         return;
       }
 

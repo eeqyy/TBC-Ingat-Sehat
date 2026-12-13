@@ -113,6 +113,7 @@ export default function PatientSettingsScreen() {
   async function handleSelectLanguage(nextLang: AudioLanguage) {
     setActionError(null);
     setStatusMessage(null);
+    const previousLanguage = language;
     setLanguage(nextLang);
 
     if (!profile) {
@@ -137,6 +138,7 @@ export default function PatientSettingsScreen() {
           : 'Bahasa suara berhasil diubah ke Bahasa Indonesia.',
       );
     } catch (err) {
+      setLanguage(previousLanguage);
       setActionError(
         err instanceof Error
           ? err.message

@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   },
   viewHomeLink: {
     marginTop: 8,
-    minHeight: 40,
+    minHeight: 48,
     alignSelf: 'flex-start',
     justifyContent: 'center',
   },

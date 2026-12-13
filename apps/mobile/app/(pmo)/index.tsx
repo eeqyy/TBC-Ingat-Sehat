@@ -1506,7 +1506,7 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   clinicPhoneButton: {
-    minHeight: 40,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

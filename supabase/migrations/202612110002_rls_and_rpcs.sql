@@ -367,6 +367,33 @@ create policy "medication_logs_delete_patient_demo"
     and is_demo = true
   );
 
+-- Anti-tampering: block non-doctor authenticated/anon updates from mutating slot identity or is_demo.
+-- Uses current_user (not auth.role()) so SECURITY DEFINER RPCs remain unrestricted.
+create or replace function public.prevent_patient_log_identity_mutation()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user in ('authenticated', 'anon')
+     and public.get_my_role() is distinct from 'doctor' then
+    if new.patient_id is distinct from old.patient_id
+       or new.schedule_id is distinct from old.schedule_id
+       or new.log_date is distinct from old.log_date
+       or new.scheduled_time is distinct from old.scheduled_time
+       or new.is_demo is distinct from old.is_demo then
+      raise exception 'Tidak diperbolehkan mengubah identitas slot atau status demo pada log pengobatan.'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_medication_logs_immutable_identity on public.medication_logs;
+create trigger trg_medication_logs_immutable_identity
+  before update on public.medication_logs
+  for each row execute function public.prevent_patient_log_identity_mutation();
+
 -- ---------------------------------------------------------------------------
 -- 7. RLS Policies: pmo_links
 -- ---------------------------------------------------------------------------

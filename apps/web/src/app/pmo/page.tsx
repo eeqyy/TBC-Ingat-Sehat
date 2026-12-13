@@ -1053,7 +1053,7 @@ export default function PmoHomePage() {
                       {sanitizeTelHref(schedule.puskesmas_phone) ? (
                         <a
                           href={sanitizeTelHref(schedule.puskesmas_phone) ?? '#'}
-                          className="font-bold text-[#0F766E] underline"
+                          className="inline-flex min-h-[44px] items-center font-bold text-[#0F766E] underline"
                         >
                           {schedule.puskesmas_phone}
                         </a>

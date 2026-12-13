@@ -25,6 +25,7 @@ const {
   mockLogsEqIsDemo,
   mockEducationOrder,
   mockInviteLimit,
+  mockInviteDeleteEq,
   mockInviteInsertSingle,
   mockPmoLinksOrder,
   mockPmoLinkRevokeEqPatient,
@@ -47,6 +48,7 @@ const {
   mockLogsEqIsDemo: vi.fn(),
   mockEducationOrder: vi.fn(),
   mockInviteLimit: vi.fn(),
+  mockInviteDeleteEq: vi.fn(),
   mockInviteInsertSingle: vi.fn(),
   mockPmoLinksOrder: vi.fn(),
   mockPmoLinkRevokeEqPatient: vi.fn(),
@@ -160,6 +162,9 @@ vi.mock('@/lib/supabase/client', () => ({
                 }),
               }),
             }),
+          }),
+          delete: () => ({
+            eq: (col: string, val: string) => mockInviteDeleteEq(col, val),
           }),
           insert: (row: unknown) => ({
             select: () => ({
@@ -308,6 +313,7 @@ describe('Patient subpages', () => {
       data: [MOCK_INVITE],
       error: null,
     });
+    mockInviteDeleteEq.mockResolvedValue({ error: null });
     mockInviteInsertSingle.mockImplementation(async (row: { invite_code: string }) => ({
       data: {
         id: 'inv-2',
@@ -536,7 +542,7 @@ describe('Patient subpages', () => {
       });
     });
 
-    it('regenerates a 6-char referral invite code when requested', async () => {
+    it('regenerates a 6-char referral invite code and revokes prior invites first', async () => {
       const user = userEvent.setup();
       render(<PatientPmoPage />);
 
@@ -547,6 +553,10 @@ describe('Patient subpages', () => {
       );
 
       await waitFor(() => {
+        expect(mockInviteDeleteEq).toHaveBeenCalledWith(
+          'patient_id',
+          'patient-1',
+        );
         expect(mockInviteInsertSingle).toHaveBeenCalledWith(
           expect.objectContaining({
             patient_id: 'patient-1',
@@ -652,6 +662,29 @@ describe('Patient subpages', () => {
         expect(mockSignOut).toHaveBeenCalled();
         expect(mockRouterReplace).toHaveBeenCalledWith('/login');
       });
+    });
+
+    it('rolls back optimistic language selection if saving to profiles fails', async () => {
+      const user = userEvent.setup();
+      mockProfileUpdateEq.mockResolvedValueOnce({
+        error: { message: 'Gagal menyimpan bahasa' },
+      });
+
+      render(<PatientSettingsPage />);
+
+      const idBtn = await screen.findByRole('button', {
+        name: /bahasa indonesia/i,
+      });
+      const suBtn = screen.getByRole('button', { name: /basa sunda/i });
+
+      expect(idBtn).toHaveAttribute('aria-pressed', 'true');
+      await user.click(suBtn);
+
+      expect(
+        await screen.findByText(/gagal menyimpan bahasa/i),
+      ).toBeInTheDocument();
+      expect(idBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(suBtn).toHaveAttribute('aria-pressed', 'false');
     });
   });
 });

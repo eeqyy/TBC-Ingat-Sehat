@@ -58,6 +58,15 @@ function generateSixCharCode(): string {
 }
 
 async function createFreshInvite(patientId: string): Promise<PmoInvite> {
+  const { error: deleteError } = await mobileSupabase
+    .from('pmo_invites')
+    .delete()
+    .eq('patient_id', patientId);
+
+  if (deleteError) {
+    throw new Error(deleteError.message);
+  }
+
   const expiresAt = new Date(
     Date.now() + 7 * 24 * 60 * 60 * 1000,
   ).toISOString();

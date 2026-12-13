@@ -1,7 +1,36 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as NotificationsModule from 'expo-notifications';
 import type { TreatmentSchedule } from '@ingat-obat/shared';
-import { buildUpcomingNotificationPlan } from '../src/services/notifications';
+import {
+  __setNotificationsModuleForTest,
+  buildUpcomingNotificationPlan,
+  registerNotificationTapListener,
+  syncScheduleNotifications,
+} from '../src/services/notifications';
 import { handlePatientQrScan } from '../src/services/qr-handler';
+
+const mockSetNotificationHandler = vi.fn();
+const mockSetNotificationChannelAsync = vi.fn();
+const mockGetPermissionsAsync = vi.fn();
+const mockRequestPermissionsAsync = vi.fn();
+const mockCancelAllScheduledNotificationsAsync = vi.fn();
+const mockScheduleNotificationAsync = vi.fn();
+const mockAddNotificationResponseReceivedListener = vi.fn();
+const mockGetLastNotificationResponseAsync = vi.fn();
+
+const mockNotificationsModule = {
+  AndroidImportance: { HIGH: 4 },
+  SchedulableTriggerInputTypes: { DATE: 'date' },
+  setNotificationHandler: mockSetNotificationHandler,
+  setNotificationChannelAsync: mockSetNotificationChannelAsync,
+  getPermissionsAsync: mockGetPermissionsAsync,
+  requestPermissionsAsync: mockRequestPermissionsAsync,
+  cancelAllScheduledNotificationsAsync: mockCancelAllScheduledNotificationsAsync,
+  scheduleNotificationAsync: mockScheduleNotificationAsync,
+  addNotificationResponseReceivedListener:
+    mockAddNotificationResponseReceivedListener,
+  getLastNotificationResponseAsync: mockGetLastNotificationResponseAsync,
+} as unknown as typeof NotificationsModule;
 
 function makeSchedule(
   overrides: Partial<TreatmentSchedule> = {},
@@ -155,5 +184,105 @@ describe('handlePatientQrScan', () => {
 
     const emptyResult = handlePatientQrScan('   ');
     expect(emptyResult.ok).toBe(false);
+  });
+});
+
+describe('syncScheduleNotifications serialization & cold-start tap listener', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    __setNotificationsModuleForTest(mockNotificationsModule);
+    mockSetNotificationChannelAsync.mockResolvedValue(undefined);
+    mockGetPermissionsAsync.mockResolvedValue({ granted: true });
+    mockRequestPermissionsAsync.mockResolvedValue({ granted: true });
+    mockCancelAllScheduledNotificationsAsync.mockResolvedValue(undefined);
+    mockScheduleNotificationAsync.mockResolvedValue('notif-id');
+    mockAddNotificationResponseReceivedListener.mockReturnValue({
+      remove: vi.fn(),
+    });
+    mockGetLastNotificationResponseAsync.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    __setNotificationsModuleForTest(null);
+    vi.useRealTimers();
+  });
+
+  it('prevents an earlier slow sync(null) call from cancelling alarms scheduled by a newer sync(schedule) call', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-12-01T00:00:00.000Z'));
+
+    let resolveSlowPermission!: (val: { granted: boolean }) => void;
+    const slowPermissionPromise = new Promise<{ granted: boolean }>(
+      (resolve) => {
+        resolveSlowPermission = resolve;
+      },
+    );
+
+    mockGetPermissionsAsync
+      .mockReturnValueOnce(slowPermissionPromise)
+      .mockResolvedValue({ granted: true });
+
+    const activeSchedule = makeSchedule({
+      start_date: '2026-12-01',
+      reminder_times: ['08:00'],
+    });
+
+    // Call 1 (stale null) stalls inside permission check while Call 2 (activeSchedule) is issued.
+    const firstCall = syncScheduleNotifications(null, 1);
+    const secondCall = syncScheduleNotifications(activeSchedule, 1);
+
+    resolveSlowPermission({ granted: true });
+    const [firstResult, secondResult] = await Promise.all([
+      firstCall,
+      secondCall,
+    ]);
+
+    expect(firstResult.scheduledCount).toBe(0);
+    expect(secondResult.permissionGranted).toBe(true);
+    expect(secondResult.scheduledCount).toBe(2);
+    expect(mockCancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(1);
+    expect(mockScheduleNotificationAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it('handles cold-start getLastNotificationResponseAsync once and ignores duplicate trigger IDs', async () => {
+    const coldStartResponse = {
+      actionIdentifier: 'default',
+      notification: {
+        request: {
+          identifier: 'cold-start-notif-1',
+          content: {
+            data: {
+              scheduleId: 'sched-1',
+              logDate: '2026-12-01',
+              scheduledTime: '07:00',
+              stage: 'minute_0',
+            },
+          },
+        },
+      },
+    };
+    mockGetLastNotificationResponseAsync.mockResolvedValue(coldStartResponse);
+
+    const onTap = vi.fn();
+    const remove1 = registerNotificationTapListener(onTap);
+
+    await vi.waitFor(() => {
+      expect(onTap).toHaveBeenCalledTimes(1);
+    });
+    expect(onTap).toHaveBeenCalledWith({
+      scheduleId: 'sched-1',
+      logDate: '2026-12-01',
+      scheduledTime: '07:00',
+      stage: 'minute_0',
+    });
+
+    remove1();
+
+    // Re-registering does not fire the same cold-start response a second time.
+    const remove2 = registerNotificationTapListener(onTap);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onTap).toHaveBeenCalledTimes(1);
+    remove2();
   });
 });

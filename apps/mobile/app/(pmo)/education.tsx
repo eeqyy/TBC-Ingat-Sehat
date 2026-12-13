@@ -155,11 +155,13 @@ export default function PmoEducationScreen() {
         setVideos(rows.length > 0 ? rows : [...DEFAULT_EDUCATION_VIDEOS]);
         setErrorMessage(null);
       } catch (err) {
-        setErrorMessage(
-          err instanceof Error
-            ? err.message
-            : 'Gagal memuat daftar video edukasi dari server.',
-        );
+        if (mode !== 'silent' || !hasLoadedOnceRef.current) {
+          setErrorMessage(
+            err instanceof Error
+              ? err.message
+              : 'Gagal memuat daftar video edukasi dari server.',
+          );
+        }
         if (!hasLoadedOnceRef.current) {
           setVideos([...DEFAULT_EDUCATION_VIDEOS]);
         }

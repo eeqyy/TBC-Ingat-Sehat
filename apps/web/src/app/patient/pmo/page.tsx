@@ -46,6 +46,15 @@ async function createFreshInvite(
   supabase: IngatObatSupabaseClient,
   patientId: string,
 ): Promise<PmoInvite> {
+  const { error: deleteError } = await supabase
+    .from('pmo_invites')
+    .delete()
+    .eq('patient_id', patientId);
+
+  if (deleteError) {
+    throw new Error(deleteError.message);
+  }
+
   const expiresAt = new Date(
     Date.now() + 7 * 24 * 60 * 60 * 1000,
   ).toISOString();

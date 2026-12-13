@@ -23,13 +23,6 @@ export default function DoctorRedirectScreen() {
   async function handleOpenWebPortal() {
     setErrorMessage(null);
     try {
-      const supported = await Linking.canOpenURL(webDoctorUrl);
-      if (!supported) {
-        setErrorMessage(
-          `Peramban tidak dapat membuka tautan otomatis. Silakan kunjungi: ${webDoctorUrl}`,
-        );
-        return;
-      }
       await Linking.openURL(webDoctorUrl);
     } catch {
       setErrorMessage(
