@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AlertCircle,
@@ -30,6 +31,7 @@ import {
   type TreatmentSchedule,
 } from '@ingat-obat/shared';
 import { mobileSupabase } from '@/lib/supabase';
+import { shouldUseSilentRefresh } from '@/services/dose-confirmation';
 
 const LOGS_PAGE_SIZE = 1000;
 
@@ -185,66 +187,86 @@ export default function PatientCalendarScreen() {
     month: number;
   }>(() => parseYearMonth(todayFallback));
 
-  const loadCalendarData = useCallback(async (isPullRefresh = false) => {
-    if (isPullRefresh) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoading(true);
-    }
-    setErrorMessage(null);
+  const hasLoadedOnceRef = useRef(false);
+  const hasInitializedMonthRef = useRef(false);
 
-    try {
-      const { data: authData, error: authError } =
-        await mobileSupabase.auth.getUser();
-      if (authError || !authData.user) {
-        throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.');
+  const loadCalendarData = useCallback(
+    async (mode: 'initial' | 'refresh' | 'silent' = 'initial') => {
+      if (mode === 'refresh') {
+        setIsRefreshing(true);
+      } else if (mode === 'initial') {
+        setIsLoading(true);
+      }
+      if (mode !== 'silent') {
+        setErrorMessage(null);
       }
 
-      const userId = authData.user.id;
-      const { data: activeSchedule, error: scheduleError } =
-        await mobileSupabase
-          .from('treatment_schedules')
-          .select('*')
-          .eq('patient_id', userId)
-          .eq('is_active', true)
-          .maybeSingle();
+      try {
+        const { data: authData, error: authError } =
+          await mobileSupabase.auth.getUser();
+        if (authError || !authData.user) {
+          throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.');
+        }
 
-      if (scheduleError) {
-        throw new Error(scheduleError.message);
+        const userId = authData.user.id;
+        const { data: activeSchedule, error: scheduleError } =
+          await mobileSupabase
+            .from('treatment_schedules')
+            .select('*')
+            .eq('patient_id', userId)
+            .eq('is_active', true)
+            .maybeSingle();
+
+        if (scheduleError) {
+          throw new Error(scheduleError.message);
+        }
+
+        const typedSchedule =
+          (activeSchedule as TreatmentSchedule | null) ?? null;
+        setSchedule(typedSchedule);
+        setErrorMessage(null);
+
+        if (!hasInitializedMonthRef.current || mode === 'initial') {
+          const tz = typedSchedule?.timezone || DEFAULT_TIMEZONE;
+          const todayLocal = toLocalDateString(new Date(), tz);
+          setDisplayMonth(resolveInitialMonth(typedSchedule, todayLocal));
+          hasInitializedMonthRef.current = true;
+        }
+
+        if (typedSchedule) {
+          const fetchedLogs = await fetchPatientNonDemoLogs(
+            userId,
+            typedSchedule.id,
+          );
+          setLogs(fetchedLogs);
+        } else {
+          setLogs([]);
+        }
+      } catch (err) {
+        if (mode !== 'silent' || !hasLoadedOnceRef.current) {
+          setErrorMessage(
+            err instanceof Error
+              ? err.message
+              : 'Gagal memuat kalender kepatuhan Anda. Silakan coba lagi.',
+          );
+        }
+      } finally {
+        hasLoadedOnceRef.current = true;
+        setIsLoading(false);
+        setIsRefreshing(false);
       }
+    },
+    [],
+  );
 
-      const typedSchedule =
-        (activeSchedule as TreatmentSchedule | null) ?? null;
-      setSchedule(typedSchedule);
-
-      const tz = typedSchedule?.timezone || DEFAULT_TIMEZONE;
-      const todayLocal = toLocalDateString(new Date(), tz);
-      setDisplayMonth(resolveInitialMonth(typedSchedule, todayLocal));
-
-      if (typedSchedule) {
-        const fetchedLogs = await fetchPatientNonDemoLogs(
-          userId,
-          typedSchedule.id,
-        );
-        setLogs(fetchedLogs);
-      } else {
-        setLogs([]);
-      }
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Gagal memuat kalender kepatuhan Anda. Silakan coba lagi.',
-      );
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadCalendarData(false);
-  }, [loadCalendarData]);
+  useFocusEffect(
+    useCallback(() => {
+      const mode = shouldUseSilentRefresh(hasLoadedOnceRef.current)
+        ? 'silent'
+        : 'initial';
+      void loadCalendarData(mode);
+    }, [loadCalendarData]),
+  );
 
   const timeZone = schedule?.timezone || DEFAULT_TIMEZONE;
   const todayLocal = toLocalDateString(new Date(), timeZone);
@@ -317,7 +339,7 @@ export default function PatientCalendarScreen() {
               </View>
             </View>
             <Pressable
-              onPress={() => void loadCalendarData(false)}
+              onPress={() => void loadCalendarData('initial')}
               accessibilityRole="button"
               style={styles.retryButton}
             >
@@ -339,7 +361,7 @@ export default function PatientCalendarScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
-            onRefresh={() => void loadCalendarData(true)}
+            onRefresh={() => void loadCalendarData('refresh')}
             tintColor="#0F766E"
           />
         }

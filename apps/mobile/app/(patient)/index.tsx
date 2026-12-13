@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { type Href, useRouter } from 'expo-router';
+import { type Href, useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import {
@@ -54,6 +54,10 @@ import {
 import { LungMascotNative } from '@/components/LungMascotNative';
 import { mobileSupabase } from '@/lib/supabase';
 import { playNativeCue, stopNativeAudio } from '@/services/audio';
+import {
+  confirmDoseWithFeedback,
+  shouldUseSilentRefresh,
+} from '@/services/dose-confirmation';
 import {
   registerNotificationTapListener,
   syncScheduleNotifications,
@@ -229,79 +233,96 @@ export default function PatientHomeScreen() {
   const [notificationWaveUntil, setNotificationWaveUntil] = useState<number>(0);
 
   const languageRef = useRef<AudioLanguage>('id');
+  const hasLoadedOnceRef = useRef(false);
   useEffect(() => {
     languageRef.current = language;
   }, [language]);
 
-  const loadPatientData = useCallback(async (isPullRefresh = false) => {
-    if (isPullRefresh) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoading(true);
-    }
-    setErrorMessage(null);
-
-    try {
-      const { data: authData, error: authError } =
-        await mobileSupabase.auth.getUser();
-      if (authError || !authData.user) {
-        throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.');
+  const loadPatientData = useCallback(
+    async (mode: 'initial' | 'refresh' | 'silent' = 'initial') => {
+      if (mode === 'refresh') {
+        setIsRefreshing(true);
+      } else if (mode === 'initial') {
+        setIsLoading(true);
+      }
+      if (mode !== 'silent') {
+        setErrorMessage(null);
       }
 
-      const userId = authData.user.id;
-      const [profileRes, scheduleRes] = await Promise.all([
-        mobileSupabase.from('profiles').select('*').eq('id', userId).single(),
-        mobileSupabase
-          .from('treatment_schedules')
-          .select('*')
-          .eq('patient_id', userId)
-          .eq('is_active', true)
-          .maybeSingle(),
-      ]);
+      try {
+        const { data: authData, error: authError } =
+          await mobileSupabase.auth.getUser();
+        if (authError || !authData.user) {
+          throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.');
+        }
 
-      if (profileRes.error) {
-        throw new Error(profileRes.error.message);
+        const userId = authData.user.id;
+        const [profileRes, scheduleRes] = await Promise.all([
+          mobileSupabase.from('profiles').select('*').eq('id', userId).single(),
+          mobileSupabase
+            .from('treatment_schedules')
+            .select('*')
+            .eq('patient_id', userId)
+            .eq('is_active', true)
+            .maybeSingle(),
+        ]);
+
+        if (profileRes.error) {
+          throw new Error(profileRes.error.message);
+        }
+        if (scheduleRes.error) {
+          throw new Error(scheduleRes.error.message);
+        }
+
+        const loadedProfile = profileRes.data as Profile;
+        const loadedSchedule =
+          (scheduleRes.data as TreatmentSchedule | null) ?? null;
+
+        setProfile(loadedProfile);
+        setLanguage(loadedProfile.preferred_language === 'su' ? 'su' : 'id');
+        setSchedule(loadedSchedule);
+        setErrorMessage(null);
+
+        void syncScheduleNotifications(loadedSchedule);
+
+        if (loadedSchedule) {
+          const tz = loadedSchedule.timezone || DEFAULT_TIMEZONE;
+          const todayLogs = await fetchTodayLogs(
+            userId,
+            loadedSchedule.id,
+            tz,
+          );
+          setLogs(todayLogs);
+        } else {
+          setLogs([]);
+        }
+      } catch (err) {
+        if (mode !== 'silent' || !hasLoadedOnceRef.current) {
+          setErrorMessage(
+            err instanceof Error
+              ? err.message
+              : 'Gagal memuat jadwal pengobatan Anda. Silakan coba lagi.',
+          );
+        }
+      } finally {
+        hasLoadedOnceRef.current = true;
+        setIsLoading(false);
+        setIsRefreshing(false);
       }
-      if (scheduleRes.error) {
-        throw new Error(scheduleRes.error.message);
-      }
+    },
+    [],
+  );
 
-      const loadedProfile = profileRes.data as Profile;
-      const loadedSchedule =
-        (scheduleRes.data as TreatmentSchedule | null) ?? null;
-
-      setProfile(loadedProfile);
-      setLanguage(loadedProfile.preferred_language === 'su' ? 'su' : 'id');
-      setSchedule(loadedSchedule);
-
-      void syncScheduleNotifications(loadedSchedule);
-
-      if (loadedSchedule) {
-        const tz = loadedSchedule.timezone || DEFAULT_TIMEZONE;
-        const todayLogs = await fetchTodayLogs(
-          userId,
-          loadedSchedule.id,
-          tz,
-        );
-        setLogs(todayLogs);
-      } else {
-        setLogs([]);
-      }
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Gagal memuat jadwal pengobatan Anda. Silakan coba lagi.',
-      );
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const mode = shouldUseSilentRefresh(hasLoadedOnceRef.current)
+        ? 'silent'
+        : 'initial';
+      void loadPatientData(mode);
+    }, [loadPatientData]),
+  );
 
   useEffect(() => {
-    void loadPatientData(false);
-
     const removeTapListener = registerNotificationTapListener(() => {
       setNotificationWaveUntil(Date.now() + 8000);
       const lang = languageRef.current;
@@ -315,7 +336,7 @@ export default function PatientHomeScreen() {
       removeTapListener();
       stopNativeAudio();
     };
-  }, [loadPatientData]);
+  }, []);
 
   useEffect(() => {
     if (!notificationWaveUntil) {
@@ -624,24 +645,28 @@ export default function PatientHomeScreen() {
     setIsConfirming(true);
     setNotificationWaveUntil(0);
 
-    const praiseKey = language === 'su' ? 'vo_praise_su' : 'vo_praise_id';
-    void playNativeCue(praiseKey, language);
-
     try {
-      const confirmed = slot.log
-        ? await confirmMedicationLog(mobileSupabase, { logId: slot.log.id })
-        : await confirmMedicationLog(mobileSupabase, {
-            scheduleId: schedule.id,
-            patientId: profile.id,
-            logDate: todayDate,
-            scheduledTime: slot.slotTime,
-            scheduledAt: localDateTimeToUtcIso(
-              todayDate,
-              slot.slotTime,
-              timeZone,
-            ),
-            isDemo: false,
-          });
+      const confirmed = await confirmDoseWithFeedback({
+        confirm: () =>
+          slot.log
+            ? confirmMedicationLog(mobileSupabase, { logId: slot.log.id })
+            : confirmMedicationLog(mobileSupabase, {
+                scheduleId: schedule.id,
+                patientId: profile.id,
+                logDate: todayDate,
+                scheduledTime: slot.slotTime,
+                scheduledAt: localDateTimeToUtcIso(
+                  todayDate,
+                  slot.slotTime,
+                  timeZone,
+                ),
+                isDemo: false,
+              }),
+        language,
+        playPraise: (cueKey, lang) => {
+          void playNativeCue(cueKey, lang);
+        },
+      });
 
       setLogs((prev) => upsertById(prev, confirmed));
       setUndoState({
@@ -668,12 +693,16 @@ export default function PatientHomeScreen() {
     setIsConfirming(true);
     setNotificationWaveUntil(0);
 
-    const praiseKey = language === 'su' ? 'vo_praise_su' : 'vo_praise_id';
-    void playNativeCue(praiseKey, language);
-
     try {
-      const confirmed = await confirmMedicationLog(mobileSupabase, {
-        logId: demoLog.id,
+      const confirmed = await confirmDoseWithFeedback({
+        confirm: () =>
+          confirmMedicationLog(mobileSupabase, {
+            logId: demoLog.id,
+          }),
+        language,
+        playPraise: (cueKey, lang) => {
+          void playNativeCue(cueKey, lang);
+        },
       });
       setLogs((prev) => upsertById(prev, confirmed));
       setUndoState({
@@ -768,7 +797,7 @@ export default function PatientHomeScreen() {
             </View>
             <View style={styles.buttonRow}>
               <Pressable
-                onPress={() => void loadPatientData(false)}
+                onPress={() => void loadPatientData('initial')}
                 accessibilityRole="button"
                 style={styles.retryButton}
               >
@@ -800,7 +829,7 @@ export default function PatientHomeScreen() {
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
-              onRefresh={() => void loadPatientData(true)}
+              onRefresh={() => void loadPatientData('refresh')}
               tintColor="#0F766E"
             />
           }
@@ -905,7 +934,7 @@ export default function PatientHomeScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
-            onRefresh={() => void loadPatientData(true)}
+            onRefresh={() => void loadPatientData('refresh')}
             tintColor="#0F766E"
           />
         }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { type Href, useRouter } from 'expo-router';
+import { type Href, useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AlertCircle,
@@ -32,6 +32,7 @@ import {
 } from '@ingat-obat/shared';
 import { mobileSupabase } from '@/lib/supabase';
 import { playNativeCue, stopNativeAudio } from '@/services/audio';
+import { shouldUseSilentRefresh } from '@/services/dose-confirmation';
 
 const DEMO_STAGE_LABELS: Readonly<Record<DemoEscalationStage, string>> = {
   minute_0: 'Simulasi Menit ke-0 (Alarm Pengingat) aktif.',
@@ -54,9 +55,13 @@ export default function PatientSettingsScreen() {
   const [isRunningDemo, setIsRunningDemo] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  const loadSettings = useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
+  const hasLoadedOnceRef = useRef(false);
+
+  const loadSettings = useCallback(async (silent = false) => {
+    if (!silent) {
+      setIsLoading(true);
+      setErrorMessage(null);
+    }
 
     try {
       const { data: authData, error: authError } =
@@ -78,23 +83,32 @@ export default function PatientSettingsScreen() {
       const loaded = data as Profile;
       setProfile(loaded);
       setLanguage(loaded.preferred_language === 'su' ? 'su' : 'id');
+      setErrorMessage(null);
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Gagal memuat pengaturan akun Anda. Silakan coba lagi.',
-      );
+      if (!silent || !hasLoadedOnceRef.current) {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Gagal memuat pengaturan akun Anda. Silakan coba lagi.',
+        );
+      }
     } finally {
+      hasLoadedOnceRef.current = true;
       setIsLoading(false);
     }
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      void loadSettings(shouldUseSilentRefresh(hasLoadedOnceRef.current));
+    }, [loadSettings]),
+  );
+
   useEffect(() => {
-    void loadSettings();
     return () => {
       stopNativeAudio();
     };
-  }, [loadSettings]);
+  }, []);
 
   async function handleSelectLanguage(nextLang: AudioLanguage) {
     setActionError(null);
