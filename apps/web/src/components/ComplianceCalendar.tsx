@@ -309,7 +309,7 @@ export function ComplianceCalendar({
               className={`flex min-h-[64px] flex-col justify-between rounded-xl border p-1.5 text-left transition-colors sm:min-h-[76px] sm:p-2 ${
                 statusMeta
                   ? statusMeta.cellClass
-                  : 'border-[#E2E8F0] bg-white text-[#94A3B8]'
+                  : 'border-[#E2E8F0] bg-white text-[#475569]'
               } ${isToday ? 'ring-2 ring-[#0F766E] ring-offset-1' : ''}`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -338,7 +338,7 @@ export function ComplianceCalendar({
                   </span>
                 </div>
               ) : (
-                <span className="text-[10px] font-medium text-[#94A3B8]">
+                <span className="text-[10px] font-medium text-[#475569]">
                   Non-jadwal
                 </span>
               )}
