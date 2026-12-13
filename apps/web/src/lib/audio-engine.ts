@@ -119,8 +119,9 @@ export async function playCue(
   stopCurrentAudio();
 
   if (typeof Audio !== 'undefined') {
+    let audio: HTMLAudioElement | null = null;
     try {
-      const audio = new Audio(asset.webPath);
+      audio = new Audio(asset.webPath);
       audio.preload = 'auto';
       if (typeof audio.setAttribute === 'function') {
         audio.setAttribute('playsinline', 'true');
@@ -130,8 +131,11 @@ export async function playCue(
       if (playResult && typeof playResult.then === 'function') {
         await playResult;
       }
-      return true;
+      return currentAudio === audio;
     } catch {
+      if (audio && currentAudio !== audio) {
+        return false;
+      }
       currentAudio = null;
       return playWebAudioFallback(asset.category);
     }

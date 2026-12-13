@@ -171,6 +171,7 @@ function removeById<T extends { id: string }>(items: T[], id: string): T[] {
 async function fetchTodayLogs(
   supabase: ReturnType<typeof createBrowserSupabaseClient>,
   patientId: string,
+  scheduleId: string,
   timeZone: string,
 ): Promise<MedicationLog[]> {
   const todayDate = toLocalDateString(new Date(), timeZone);
@@ -178,7 +179,8 @@ async function fetchTodayLogs(
     .from('medication_logs')
     .select('*')
     .eq('patient_id', patientId)
-    .eq('log_date', todayDate);
+    .eq('log_date', todayDate)
+    .or(`schedule_id.eq.${scheduleId},is_demo.eq.true`);
 
   if (error) {
     throw new Error(error.message);
@@ -237,7 +239,12 @@ export default function PatientHomePage() {
 
       if (loadedSchedule) {
         const tz = loadedSchedule.timezone || DEFAULT_TIMEZONE;
-        const todayLogs = await fetchTodayLogs(supabase, userId, tz);
+        const todayLogs = await fetchTodayLogs(
+          supabase,
+          userId,
+          loadedSchedule.id,
+          tz,
+        );
         setLogs(todayLogs);
       } else {
         setLogs([]);
@@ -267,6 +274,7 @@ export default function PatientHomePage() {
 
     const supabase = createBrowserSupabaseClient();
     const activeTz = schedule?.timezone || DEFAULT_TIMEZONE;
+    const activeScheduleId = schedule?.id ?? null;
     const channel = supabase
       .channel(`patient-home-${profile.id}`)
       .on(
@@ -293,7 +301,12 @@ export default function PatientHomePage() {
           if (nextSchedule.is_active) {
             setSchedule(nextSchedule);
             const nextTz = nextSchedule.timezone || DEFAULT_TIMEZONE;
-            void fetchTodayLogs(supabase, profile.id, nextTz)
+            void fetchTodayLogs(
+              supabase,
+              profile.id,
+              nextSchedule.id,
+              nextTz,
+            )
               .then((todayLogs) => setLogs(todayLogs))
               .catch(() => {});
           } else {
@@ -325,6 +338,9 @@ export default function PatientHomePage() {
           if (!nextLog || nextLog.log_date !== todayDate) {
             return;
           }
+          if (!nextLog.is_demo && nextLog.schedule_id !== activeScheduleId) {
+            return;
+          }
           setLogs((prev) => upsertById(prev, nextLog));
         },
       )
@@ -333,7 +349,7 @@ export default function PatientHomePage() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [profile?.id, schedule?.timezone]);
+  }, [profile?.id, schedule?.id, schedule?.timezone]);
 
   useEffect(() => {
     if (!undoState) {
@@ -374,14 +390,27 @@ export default function PatientHomePage() {
     return schedule.reminder_times.slice().sort((a, b) => a.localeCompare(b));
   }, [schedule]);
 
-  const realLogs = useMemo(
-    () => logs.filter((log) => !log.is_demo && log.log_date === todayDate),
-    [logs, todayDate],
-  );
+  const realLogs = useMemo(() => {
+    if (!schedule) {
+      return [];
+    }
+    return logs.filter(
+      (log) =>
+        !log.is_demo &&
+        log.log_date === todayDate &&
+        log.schedule_id === schedule.id,
+    );
+  }, [logs, schedule, todayDate]);
 
   const demoLog = useMemo(
-    () => logs.find((log) => log.is_demo && log.log_date === todayDate) ?? null,
-    [logs, todayDate],
+    () =>
+      logs.find(
+        (log) =>
+          log.is_demo &&
+          log.log_date === todayDate &&
+          (!schedule || log.schedule_id === schedule.id),
+      ) ?? null,
+    [logs, schedule, todayDate],
   );
 
   const slotRows = useMemo(() => {

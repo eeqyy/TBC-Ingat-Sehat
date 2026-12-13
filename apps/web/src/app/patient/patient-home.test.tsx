@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -14,6 +14,7 @@ const {
   mockProfileSingle,
   mockScheduleMaybeSingle,
   mockLogsEqDate,
+  mockLogsOrFilter,
   mockConfirmMedicationLog,
   mockUndoMedicationLog,
   mockPlayCue,
@@ -21,11 +22,13 @@ const {
   mockRemoveChannel,
   mockChannelSubscribe,
   mockToDataURL,
+  realtimeHandlers,
 } = vi.hoisted(() => ({
   mockGetUser: vi.fn(),
   mockProfileSingle: vi.fn(),
   mockScheduleMaybeSingle: vi.fn(),
   mockLogsEqDate: vi.fn(),
+  mockLogsOrFilter: vi.fn(),
   mockConfirmMedicationLog: vi.fn(),
   mockUndoMedicationLog: vi.fn(),
   mockPlayCue: vi.fn().mockResolvedValue(true),
@@ -33,6 +36,7 @@ const {
   mockRemoveChannel: vi.fn(),
   mockChannelSubscribe: vi.fn(),
   mockToDataURL: vi.fn().mockResolvedValue('data:image/png;base64,MOCK_QR'),
+  realtimeHandlers: new Map<string, (payload: unknown) => void>(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -70,7 +74,18 @@ vi.mock('@ingat-obat/shared', async () => {
 vi.mock('@/lib/supabase/client', () => ({
   createBrowserSupabaseClient: () => {
     const channelObj = {
-      on: vi.fn().mockReturnThis(),
+      on: vi.fn(
+        (
+          _event: string,
+          filter: { table?: string },
+          handler: (payload: unknown) => void,
+        ) => {
+          if (filter?.table) {
+            realtimeHandlers.set(filter.table, handler);
+          }
+          return channelObj;
+        },
+      ),
       subscribe: mockChannelSubscribe.mockImplementation(() => channelObj),
     };
 
@@ -106,7 +121,12 @@ vi.mock('@/lib/supabase/client', () => ({
           return {
             select: () => ({
               eq: () => ({
-                eq: mockLogsEqDate,
+                eq: () => ({
+                  or: (filterExpr: string) => {
+                    mockLogsOrFilter(filterExpr);
+                    return mockLogsEqDate();
+                  },
+                }),
               }),
             }),
           };
@@ -176,6 +196,7 @@ const MOCK_ESCALATED_LOG: MedicationLog = {
 describe('PatientLayout & PatientHomePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    realtimeHandlers.clear();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(FIXED_NOW_ISO));
 
@@ -503,5 +524,58 @@ describe('PatientLayout & PatientHomePage', () => {
         }),
       );
     });
+  });
+
+  it('filters fetchTodayLogs by active schedule_id and ignores logs from a deactivated schedule on load and realtime', async () => {
+    mockScheduleMaybeSingle.mockResolvedValue({
+      data: MOCK_ACTIVE_SCHEDULE,
+      error: null,
+    });
+
+    const staleDeactivatedLog: MedicationLog = {
+      ...MOCK_ESCALATED_LOG,
+      id: 'log-old-sched',
+      schedule_id: 'sched-deactivated',
+      status: 'taken',
+      taken_at: FIXED_NOW_ISO,
+    };
+
+    mockLogsEqDate.mockResolvedValue({
+      data: [staleDeactivatedLog],
+      error: null,
+    });
+
+    render(<PatientHomePage />);
+
+    // Active schedule slot remains pending/actionable instead of adopting stale 'taken' log
+    expect(
+      await screen.findByRole('button', { name: /saya sudah minum obat/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/menunggu diminum/i)).toBeInTheDocument();
+    expect(mockLogsOrFilter).toHaveBeenCalledWith(
+      'schedule_id.eq.sched-1,is_demo.eq.true',
+    );
+
+    // Realtime medication_logs from deactivated schedule should also be ignored
+    const logsHandler = realtimeHandlers.get('medication_logs');
+    expect(logsHandler).toBeDefined();
+
+    act(() => {
+      logsHandler?.({
+        eventType: 'UPDATE',
+        new: {
+          ...staleDeactivatedLog,
+          id: 'log-old-sched-2',
+          status: 'taken',
+        },
+      });
+    });
+
+    expect(
+      screen.getByRole('button', { name: /saya sudah minum obat/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/semua dosis hari ini sudah diminum/i),
+    ).not.toBeInTheDocument();
   });
 });
