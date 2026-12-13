@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "INGAT OBAT",
+    "slug": "ingat-obat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "ingatobat",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8FAFC",
+    "android": {
+      "package": "id.itg.ingatobat",
+      "permissions": [
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#0F766E"
+        }
+      ],
+      "expo-audio",
+      "expo-video",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Izinkan INGAT OBAT mengakses kamera untuk memindai QR undangan atau akun PMO."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
