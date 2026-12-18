@@ -1,4 +1,13 @@
-# Pulih (Pendamping Untuk Literasi dan Informasi Harian)
+<p align="left">
+  <img src="apps/web/public/brand/pulih-logo-utama.svg" alt="Pulih - Pendamping Untuk Literasi dan Informasi Harian" width="320" />
+</p>
+
+# Pulih — Pendamping Untuk Literasi dan Informasi Harian
+
+[![CI](https://github.com/eeqyy/TBC-Ingat-Sehat/actions/workflows/ci.yml/badge.svg)](https://github.com/eeqyy/TBC-Ingat-Sehat/actions/workflows/ci.yml)
+[![Live Web](https://img.shields.io/badge/Live%20Web-Vercel-2F6F52?logo=vercel&logoColor=white)](https://ingat-obat-ten.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4A6B5B.svg)](LICENSE)
+[![Node >=20](https://img.shields.io/badge/Node-%3E%3D20-2F6F52?logo=node.js&logoColor=white)](.nvmrc)
 
 **Live Web App:** https://ingat-obat-ten.vercel.app
 
@@ -70,6 +79,7 @@ Untuk mencoba langsung tanpa mendaftar ulang, masuk melalui **https://ingat-obat
 
 ```text
 .
+├── .github/                  # GitHub Actions CI & Pull Request template
 ├── apps/
 │   ├── web/                  # Next.js App Router (Landing, Login/Register, Dokter, Pasien, PMO, Tentang)
 │   └── mobile/               # Expo Router Android Native (Pasien & PMO, Offline Audio, Notifikasi Lokal)
@@ -83,7 +93,10 @@ Untuk mencoba langsung tanpa mendaftar ulang, masuk melalui **https://ingat-obat
 │   └── generate-placeholder-audio.mjs  # Generator 6 file WAV placeholder untuk web & mobile
 ├── docs/
 │   └── superpowers/          # Spesifikasi desain & rencana implementasi teknis
-├── package.json              # Root workspace scripts (`test`, `typecheck`)
+├── CONTRIBUTING.md           # Panduan kontribusi & alur PR
+├── SECURITY.md               # Kebijakan keamanan, RLS, dan batasan medis
+├── LICENSE                   # Lisensi MIT
+├── package.json              # Root workspace scripts (`dev:web`, `build:web`, `test`, `typecheck`, `verify`)
 ├── pnpm-workspace.yaml       # Konfigurasi pnpm monorepo
 └── tsconfig.base.json        # Konfigurasi dasar TypeScript
 ```
@@ -192,6 +205,14 @@ Simpan 3 video edukasi mikro (30–60 detik, 1080p MP4 + subtitle `.id.vtt` + th
 
 ## 8. Verifikasi & Pengujian Monorepo
 
+Jalankan satu perintah berikut dari root monorepo (identik dengan pipeline GitHub Actions CI):
+
+```bash
+pnpm run verify
+```
+
+Atau jalankan masing-masing paket secara terpisah:
+
 ```bash
 pnpm --filter @ingat-obat/shared test
 pnpm --filter web test
@@ -199,6 +220,8 @@ pnpm --filter mobile test
 pnpm -r typecheck
 pnpm --filter web build
 ```
+
+Lihat juga [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), dan [LICENSE](LICENSE).
 
 ---
 

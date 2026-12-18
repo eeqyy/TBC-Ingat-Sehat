@@ -1,9 +1,13 @@
 {
-  "name": "ingat-obat-monorepo",
+  "name": "pulih-monorepo",
   "private": true,
   "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "build:web": "pnpm --filter web build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "verify": "pnpm -r test && pnpm -r typecheck && pnpm --filter web build"
   },
   "engines": {
     "node": ">=20"
