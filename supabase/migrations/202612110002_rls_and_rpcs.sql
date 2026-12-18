@@ -1,4 +1,4 @@
--- INGAT OBAT — Row Level Security Policies, Auth Trigger, and SECURITY DEFINER RPCs
+-- Pulih (Pendamping Untuk Literasi dan Informasi Harian) — Row Level Security Policies, Auth Trigger, and SECURITY DEFINER RPCs
 -- Anti-privilege escalation, recursion-safe RLS helpers, and WIB server-side cron evaluator.
 
 -- ---------------------------------------------------------------------------
@@ -121,7 +121,7 @@ begin
   v_full_name := coalesce(
     nullif(trim(new.raw_user_meta_data->>'full_name'), ''),
     nullif(split_part(v_email, '@', 1), ''),
-    'Pengguna INGAT OBAT'
+    'Pengguna Pulih'
   );
   v_phone := nullif(trim(coalesce(new.raw_user_meta_data->>'phone', '')), '');
   v_nik := nullif(trim(coalesce(new.raw_user_meta_data->>'nik', '')), '');

@@ -1,12 +1,16 @@
-/* Hallmark · shape: Map / Diagram · genre: modern-minimal · theme: Dose (deal 1/3, seed tuberculosis-180-day-medication-adherence-5a50·ad41bc47·2026-12-18·r0) · redesign: full · draw: c2f3d4
- * hero: Settled · nav: edge-aligned bar · footer: colophon block · imagery: the product (pharmacy schedule label) · signature: tactile plastic tray with 180-day pharmacy label and green confirmation stamp · dose: white
- * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · cut stock 3-column icon cards, hero eyebrow pill, and card-in-card auth frames to commit to Dose pharmacy plastic and label craft */
+/* Hallmark · shape: Editorial Clinical Guide · genre: editorial · theme: Pulih Brand (custom from logo #7CCBA3 / #2F6F52 / #4A6B5B) · redesign: full
+ * hero: Asymmetric Split + Live Interactive Preview · nav: edge-aligned sticky bar with mobile drawer · footer: asymmetric brand mast · imagery: Pulih SVG logo + interactive product preview · signature: live 3-role Pulih daily schedule simulator in hero · dial: ENERGY 2 / RHYTHM 3 / MOTION 2
+ * axes: light/geometric-humanist/botanical-mint-forest · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · anchored directly to Pulih logo palette (#7CCBA3, #2F6F52, #4A6B5B), replaced minimalist sparse home with asymmetric editorial clinical guide, interactive hero preview, role explorer, and real TB FAQ */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   a[href],
   button:not(:disabled),
   summary,
@@ -29,281 +33,131 @@
   }
 }
 
-/* Warm morning paper with subtle fibre grain */
-.dose-paper {
-  position: relative;
+/* Primary layout canvas & container */
+.pulih-canvas {
   background-color: var(--color-paper);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
   color: var(--color-ink);
 }
 
-/* Soft daylight falling across the hero paper */
-.dose-window-light {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.dose-window-light::before {
-  content: "";
-  position: absolute;
-  top: -12%;
-  right: 6%;
-  width: 44%;
-  height: 78%;
-  background: linear-gradient(
-    118deg,
-    color-mix(in oklab, var(--light) 85%, transparent) 0%,
-    color-mix(in oklab, var(--light) 35%, transparent) 55%,
-    transparent 100%
-  );
-  transform: skewX(-16deg) translate3d(0, 0, 0);
-  animation: dose-daylight-drift 90s var(--ease-in-out) infinite alternate;
-}
-
-@keyframes dose-daylight-drift {
-  from {
-    transform: skewX(-16deg) translate3d(0, 0, 0);
-  }
-  to {
-    transform: skewX(-14deg) translate3d(-24px, 12px, 0);
-  }
-}
-
-/* Container helper */
-.dose-shell {
+.pulih-shell {
   width: 100%;
   max-width: var(--container);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-/* Moulded tactile plastic controls */
-.dose-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  min-height: 52px;
-  padding-inline: var(--space-lg);
-  border: 0;
-  border-radius: var(--radius-input);
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  font-weight: 500;
-  white-space: nowrap;
-  background-color: transparent;
-  color: var(--color-ink);
-  box-shadow:
-    inset 0 1px 0 var(--glint),
-    0 0 0 var(--rule-hair) var(--color-rule),
-    0 3px 0 var(--color-rule),
-    var(--shadow-btn-cast);
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
-}
-
-.dose-btn:hover:not(:disabled) {
-  background-color: var(--color-paper-2);
-}
-
-.dose-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 1px 0 var(--glint),
-    0 0 0 var(--rule-hair) var(--color-rule),
-    0 0 0 var(--color-rule);
-}
-
-.dose-btn:disabled {
-  opacity: 0.62;
-  cursor: not-allowed;
-}
-
-.dose-btn-primary {
-  background: linear-gradient(var(--color-accent), var(--color-accent-deep));
-  color: var(--color-accent-ink);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--glint) 34%, transparent),
-    0 0 0 var(--rule-hair) var(--color-accent-deep),
-    0 3px 0 var(--color-accent-deep),
-    var(--shadow-btn-primary-cast);
-}
-
-.dose-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(
-    color-mix(in oklab, var(--color-accent) 92%, var(--color-ink)),
-    var(--color-accent-deep)
+/* Subtle top botanical wash tied to Pulih #7CCBA3 sprout motif (single hierarchy wash on hero only) */
+.pulih-hero-backdrop {
+  position: relative;
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+    ellipse 62% 58% at 86% 18%,
+    color-mix(in oklab, var(--color-accent-mint) 26%, transparent) 0%,
+    transparent 70%
   );
 }
 
-.dose-btn-primary:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 0 0 var(--rule-hair) var(--color-accent-deep),
-    0 0 0 var(--color-accent-deep);
+/* Deep forest anchor section for high visual contrast & rhythm change */
+.pulih-band-forest {
+  background-color: var(--color-forest);
+  color: var(--color-accent-ink);
 }
 
-.dose-btn-on-ink {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  box-shadow:
-    0 0 0 var(--rule-hair) color-mix(in oklab, var(--color-paper) 70%, transparent),
-    0 3px 0 color-mix(in oklab, var(--color-accent-soft) 75%, var(--color-ink));
-}
-
-.dose-btn-on-ink:hover:not(:disabled) {
+/* Soft mint-tinted section wash */
+.pulih-band-mint {
   background-color: var(--color-paper-2);
 }
 
-.dose-btn-on-ink:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--rule-hair) var(--color-paper);
-}
-
-/* Translucent pill-organiser plastic surfaces */
-.dose-plastic {
-  --t: var(--p-thu);
-  position: relative;
+/* Crisp elevated surface (used selectively on interactive widgets & auth frames) */
+.pulih-surface {
   border-radius: var(--radius-card);
-  background:
-    linear-gradient(color-mix(in oklab, var(--glint) 38%, transparent), transparent 22%),
-    color-mix(in oklab, var(--t) 58%, transparent);
-  box-shadow:
-    inset 0 1.5px 0 var(--glint),
-    inset 0 -22px 32px -26px color-mix(in oklab, var(--t) 42%, var(--color-ink)),
-    0 18px 36px -26px color-mix(in oklab, var(--t) 52%, var(--color-ink));
-}
-
-.dose-plastic--green {
-  --t: var(--p-thu);
-}
-
-.dose-plastic--warm {
-  --t: var(--p-wed);
-}
-
-.dose-plastic--sand {
-  --t: var(--p-tue);
-}
-
-/* Pharmacy label card on plastic (elevation via soft lift shadow, no double hairline) */
-.dose-label {
-  border-radius: var(--radius-input);
   background-color: var(--color-surface-card);
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--shadow-card);
 }
 
-.dose-label-stub {
-  border-top: var(--rule-hair) dashed var(--color-rule);
+/* Bordered flat surface without heavy elevation */
+.pulih-panel {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-surface-card);
 }
 
-.dose-mono {
+/* Numeric / schedule code typography */
+.pulih-mono {
   font-family: var(--font-outlier);
   font-variant-numeric: tabular-nums;
 }
 
-/* Double-ringed pharmacy confirmation stamp */
-.dose-stamp {
+/* Buttons: 1 filled primary style (#2F6F52), 1 crisp secondary outline, 1 inverted light-on-forest */
+.pulih-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-2xs) var(--space-sm);
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding-inline: var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-input);
-  border: 2px solid var(--color-accent);
-  box-shadow: inset 0 0 0 2px var(--color-surface-card), inset 0 0 0 3px var(--color-accent);
-  color: var(--color-accent-deep);
-  font-family: var(--font-outlier);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  transform: rotate(-2deg);
-}
-
-/* Green-black statement band */
-.dose-band-ink {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-}
-
-/* Tactile form inputs & plastic role keys */
-.dose-input {
-  width: 100%;
-  min-height: 52px;
-  padding-inline: var(--space-md);
-  border: var(--rule-hair) solid var(--color-muted);
-  border-radius: var(--radius-input);
-  background-color: var(--color-surface-card);
+  background-color: transparent;
   color: var(--color-ink);
+  font-family: var(--font-body);
   font-size: var(--text-md);
-  transition: background-color var(--dur-micro) var(--ease-out);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
 
-.dose-input::placeholder {
-  color: var(--color-muted);
+.pulih-btn:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background-color: var(--color-paper-2);
+  color: var(--color-accent-deep);
 }
 
-.dose-input:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+.pulih-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
-.dose-input:disabled {
+.pulih-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.dose-key {
-  display: flex;
-  min-height: 76px;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  border-radius: var(--radius-input);
-  background-color: var(--color-surface-card);
-  box-shadow:
-    inset 0 1px 0 var(--glint),
-    0 0 0 var(--rule-hair) var(--color-rule),
-    0 3px 0 var(--color-rule);
-  transition:
-    transform var(--dur-micro) var(--ease-out),
-    background-color var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
+.pulih-btn-primary {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-btn-primary-cast);
 }
 
-.dose-key:hover {
-  background-color: var(--color-paper-2);
+.pulih-btn-primary:hover:not(:disabled) {
+  border-color: var(--color-accent-deep);
+  background-color: var(--color-accent-deep);
+  color: var(--color-accent-ink);
 }
 
-.dose-key:active {
-  transform: translateY(2px);
+.pulih-btn-on-forest {
+  border-color: var(--color-accent-mint);
+  background-color: transparent;
+  color: var(--color-accent-ink);
 }
 
-.dose-key--checked {
-  background-color: var(--color-accent-soft);
-  box-shadow:
-    inset 0 1px 0 var(--glint),
-    0 0 0 2px var(--color-accent),
-    0 3px 0 var(--color-accent-deep);
+.pulih-btn-on-forest:hover:not(:disabled) {
+  border-color: var(--color-accent-ink);
+  background-color: var(--color-forest-soft);
+  color: var(--color-accent-ink);
 }
 
-.dose-alert {
-  border: var(--rule-hair) solid var(--color-error);
-  border-radius: var(--radius-input);
-  background-color: var(--color-error-soft);
-  color: var(--color-error);
-  padding: var(--space-md);
-}
-
-.dose-nav-link {
+/* Header navigation link */
+.pulih-nav-link {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   padding-inline: var(--space-sm);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-chip);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-ink-2);
@@ -313,24 +167,188 @@
     color var(--dur-micro) var(--ease-out);
 }
 
-.dose-nav-link:hover {
+.pulih-nav-link:hover {
   background-color: var(--color-paper-2);
   color: var(--color-accent-deep);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
 }
 
-.dose-nav-link:active {
+.pulih-nav-link:active {
   transform: translateY(1px);
 }
 
-.dose-nav-link--active {
+.pulih-nav-link--active {
   background-color: var(--color-accent-soft);
-  color: var(--color-ink);
+  color: var(--color-accent-deep);
+  font-weight: 600;
 }
 
+/* Segmented tab buttons (Hero preview & Role explorer) */
+.pulih-tab {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-md);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-chip);
+  background-color: transparent;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.pulih-tab:hover {
+  color: var(--color-ink);
+  background-color: var(--color-paper-2);
+}
+
+.pulih-tab:active {
+  transform: translateY(1px);
+}
+
+.pulih-tab--active {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.pulih-tab--active:hover {
+  background-color: var(--color-accent-deep);
+  color: var(--color-accent-ink);
+}
+
+/* Form controls */
+.pulih-input {
+  width: 100%;
+  min-height: 52px;
+  padding-inline: var(--space-md);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background-color: var(--color-surface-card);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+
+.pulih-input::placeholder {
+  color: var(--color-muted);
+}
+
+.pulih-input:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.pulih-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Radio role cards on /register */
+.pulih-choice {
+  display: flex;
+  min-height: 78px;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-input);
+  background-color: var(--color-surface-card);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.pulih-choice:hover {
+  border-color: var(--color-accent);
+  background-color: var(--color-paper-2);
+}
+
+.pulih-choice:active {
+  transform: translateY(1px);
+}
+
+.pulih-choice--checked {
+  border: 2px solid var(--color-accent);
+  background-color: var(--color-accent-soft);
+}
+
+/* Alerts */
+.pulih-alert {
+  border: var(--rule-hair) solid var(--color-error);
+  border-radius: var(--radius-input);
+  background-color: var(--color-error-soft);
+  color: var(--color-error);
+  padding: var(--space-md);
+}
+
+.pulih-divider-dashed {
+  border-top: var(--rule-hair) dashed var(--color-rule);
+}
+
+/* Interactive FAQ accordion button */
+.pulih-faq-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  text-align: left;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.pulih-faq-trigger:hover {
+  color: var(--color-accent-deep);
+}
+
+.pulih-faq-trigger:active {
+  transform: translateY(1px);
+}
+
+/* Progress rail for 180-day TB therapy visual */
+.pulih-phase-bar {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-2xs);
+  height: 14px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background-color: var(--color-paper-3);
+}
+
+.pulih-phase-intensive {
+  background-color: var(--color-accent);
+}
+
+.pulih-phase-continuation {
+  background-color: var(--color-accent-mint);
+}
+
+/* Reduced motion compliance (R-39) */
 @media (prefers-reduced-motion: reduce) {
-  .dose-window-light::before {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

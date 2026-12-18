@@ -59,7 +59,7 @@ export default function DoctorRedirectScreen() {
 
           <Text style={styles.title}>Dashboard Dokter Tersedia di Web</Text>
           <Text style={styles.description}>
-            Aplikasi Android INGAT OBAT dirancang khusus untuk Pasien dan
+            Aplikasi Android Pulih dirancang khusus untuk Pasien dan
             Keluarga (PMO). Untuk mencari data pasien, mengatur jadwal pengobatan
             2 fase, dan memantau laporan kepatuhan klinik, silakan gunakan Portal
             Web Dokter melalui browser.

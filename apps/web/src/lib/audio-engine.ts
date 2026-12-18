@@ -104,7 +104,7 @@ async function playWebAudioFallback(
 }
 
 /**
- * Plays a bilingual INGAT OBAT audio cue safely, respecting Safari iOS autoplay rules
+ * Plays a bilingual Pulih audio cue safely, respecting Safari iOS autoplay rules
  * without ever throwing unhandled promise rejections.
  */
 export async function playCue(

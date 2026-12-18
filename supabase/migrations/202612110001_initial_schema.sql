@@ -1,4 +1,4 @@
--- INGAT OBAT — Initial Database Schema
+-- Pulih (Pendamping Untuk Literasi dan Informasi Harian) — Initial Database Schema
 -- Aligns 1:1 with packages/shared/src/types.ts and Design Spec §6.
 
 create extension if not exists pgcrypto;

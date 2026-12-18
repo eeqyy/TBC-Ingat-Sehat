@@ -147,14 +147,14 @@ export default function RegisterPage() {
   const submitLabel = isSubmitting ? 'Membuat Akun…' : 'Buat Akun & Masuk';
 
   return (
-    <div className="dose-paper flex min-h-screen flex-col text-ink">
+    <div className="pulih-canvas flex min-h-screen flex-col text-ink">
       <PublicHeader activePath="/register" />
 
-      <main className="dose-shell flex-1 py-10 sm:py-14">
-        <div className="dose-label mx-auto w-full max-w-xl p-6 sm:p-10">
+      <main className="pulih-shell flex-1 py-10 sm:py-14">
+        <div className="pulih-surface mx-auto w-full max-w-xl border border-rule p-6 sm:p-10">
           <div className="border-b border-rule pb-5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
-              Daftar Akun INGAT OBAT
+              Daftar Akun Pulih
             </h1>
             <p className="mt-2 text-base text-ink-2">
               Pilih peran Anda sebagai Pasien atau PMO (Keluarga/Pendamping).
@@ -164,7 +164,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
             {submitError ? (
-              <div role="alert" className="dose-alert text-sm font-medium">
+              <div role="alert" className="pulih-alert text-sm font-medium">
                 {submitError}
               </div>
             ) : null}
@@ -180,8 +180,8 @@ export default function RegisterPage() {
               >
                 <label
                   htmlFor="role-patient"
-                  className={`dose-key ${
-                    role === 'patient' ? 'dose-key--checked' : ''
+                  className={`pulih-choice ${
+                    role === 'patient' ? 'pulih-choice--checked' : ''
                   }`}
                 >
                   <input
@@ -211,8 +211,8 @@ export default function RegisterPage() {
 
                 <label
                   htmlFor="role-pmo"
-                  className={`dose-key ${
-                    role === 'pmo' ? 'dose-key--checked' : ''
+                  className={`pulih-choice ${
+                    role === 'pmo' ? 'pulih-choice--checked' : ''
                   }`}
                 >
                   <input
@@ -266,7 +266,7 @@ export default function RegisterPage() {
                 aria-describedby={
                   fieldErrors.full_name ? 'register-full-name-error' : undefined
                 }
-                className="dose-input mt-2"
+                className="pulih-input mt-2"
               />
               {fieldErrors.full_name ? (
                 <p
@@ -300,7 +300,7 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.nik ? 'register-nik-error' : 'register-nik-help'
                   }
-                  className="dose-input dose-mono mt-2"
+                  className="pulih-input pulih-mono mt-2"
                 />
                 <p id="register-nik-help" className="mt-1.5 text-sm text-ink-2">
                   Digunakan oleh Dokter saat pemeriksaan untuk mencari akun Anda
@@ -339,7 +339,7 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.email ? 'register-email-error' : undefined
                   }
-                  className="dose-input mt-2"
+                  className="pulih-input mt-2"
                 />
                 {fieldErrors.email ? (
                   <p
@@ -371,7 +371,7 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.phone ? 'register-phone-error' : undefined
                   }
-                  className="dose-input mt-2"
+                  className="pulih-input mt-2"
                 />
                 {fieldErrors.phone ? (
                   <p
@@ -398,7 +398,7 @@ export default function RegisterPage() {
                 onChange={(e) =>
                   setPreferredLanguage(e.target.value as AudioLanguage)
                 }
-                className="dose-input mt-2"
+                className="pulih-input mt-2"
               >
                 <option value="id">Bahasa Indonesia</option>
                 <option value="su">Basa Sunda</option>
@@ -426,7 +426,7 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.password ? 'register-password-error' : undefined
                   }
-                  className="dose-input pr-14"
+                  className="pulih-input pr-14"
                 />
                 <button
                   type="button"
@@ -458,7 +458,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="dose-btn dose-btn-primary w-full whitespace-nowrap !min-h-[56px]"
+              className="pulih-btn pulih-btn-primary w-full whitespace-nowrap !min-h-[56px]"
             >
               {isSubmitting ? (
                 <Loader2
@@ -472,7 +472,7 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <div className="dose-label-stub mt-8 space-y-3 pt-6 text-center text-sm">
+          <div className="pulih-divider-dashed mt-8 space-y-3 pt-6 text-center text-sm">
             <p className="text-ink-2">
               Sudah punya akun?{' '}
               <Link

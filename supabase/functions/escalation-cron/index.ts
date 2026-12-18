@@ -1,4 +1,4 @@
-// INGAT OBAT — Server-side Escalation Cron (Supabase Edge Function / Deno)
+// Pulih (Pendamping Untuk Literasi dan Informasi Harian) — Server-side Escalation Cron (Supabase Edge Function / Deno)
 // Invokes public.evaluate_medication_schedules() using SUPABASE_SERVICE_ROLE_KEY
 // so minute-15 reminders, minute-30 PMO escalations, and midnight WIB missed closures
 // still run even when the patient's phone is powered off or offline.

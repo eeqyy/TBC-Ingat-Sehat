@@ -134,7 +134,7 @@ export default function LoginScreen() {
         >
           <View style={styles.card}>
             <View style={styles.heroBox}>
-              <Text style={styles.brandTag}>INGAT OBAT : ITG Peduli TBC</Text>
+              <Text style={styles.brandTag}>Pulih : Literasi & Informasi Harian</Text>
               <Text style={styles.title}>Masuk ke Akun Anda</Text>
               <Text style={styles.subtitle}>
                 Satu akun untuk Dokter, Pasien, dan PMO di Web maupun Mobile.

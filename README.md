@@ -1,18 +1,18 @@
-# INGAT OBAT — Sahabat Pendamping Pengobatan TBC
+# Pulih (Pendamping Untuk Literasi dan Informasi Harian)
 
 **Live Web App:** https://ingat-obat-ten.vercel.app
 
-**INGAT OBAT** adalah aplikasi pendamping minum obat dan pemantau kepatuhan pengobatan Tuberkulosis (TBC) selama **180 hari (6 bulan)** yang menghubungkan **Dokter / Tenaga Kesehatan Puskesmas**, **Pasien TBC**, dan **Pengawas Menelan Obat (PMO / Keluarga)** secara real-time.
+**Pulih** (*Pendamping Untuk Literasi dan Informasi Harian*) adalah aplikasi pendamping minum obat dan pemantau kepatuhan pengobatan Tuberkulosis (TBC) selama **180 hari (6 bulan)** yang menghubungkan **Dokter / Tenaga Kesehatan Puskesmas**, **Pasien TBC**, dan **Pengawas Menelan Obat (PMO / Keluarga)** secara real-time.
 
 Aplikasi ini dirancang lintas platform dengan **1 akun terpadu** yang dapat digunakan melalui **Web App** (termasuk pengguna iOS, Android, dan desktop tanpa perlu instalasi) maupun **Aplikasi Mobile Android** (Expo / React Native).
 
-> **Disclaimer Medis:** INGAT OBAT adalah alat bantu pengingat jadwal dan pencatatan kepatuhan harian. Aplikasi ini **tidak menghitung, menentukan, atau mengubah dosis obat secara otomatis**. Seluruh jadwal dan catatan medis berasal dari input dokter atau petugas Puskesmas.
+> **Disclaimer Medis:** Pulih adalah alat bantu literasi, pengingat jadwal, dan pencatatan kepatuhan harian. Aplikasi ini **tidak menghitung, menentukan, atau mengubah dosis obat secara otomatis**. Seluruh jadwal dan catatan medis berasal dari input dokter atau petugas Puskesmas.
 
 ---
 
 ## 1. Tentang Aplikasi & Fitur Utama
 
-INGAT OBAT dibagi menjadi tiga portal yang saling tersinkronisasi melalui Supabase Realtime:
+Pulih dibagi menjadi tiga portal yang saling tersinkronisasi melalui Supabase Realtime:
 
 1. **Dashboard Dokter / Puskesmas (`/doctor`)**
    - Mencari pasien berdasarkan **NIK (16 digit)**, **ID Pasien (`IO-XXXXXX`)**, atau **Nama**.

@@ -351,7 +351,7 @@ describe('PMO Portal (/pmo/*)', () => {
       </PmoLayout>,
     );
 
-    expect(screen.getByText('INGAT OBAT')).toBeInTheDocument();
+    expect(screen.getByText('Pulih')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /tentang/i }),
     ).toHaveAttribute('href', '/about');

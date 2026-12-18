@@ -1,4 +1,4 @@
-/** Supported user roles in the INGAT OBAT system. */
+/** Supported user roles in the Pulih system. */
 export type UserRole = 'doctor' | 'patient' | 'pmo';
 
 /** Roles allowed to self-register through the public signup form. */

@@ -12,7 +12,7 @@ export interface QrDisplayProps {
   showCopyButton?: boolean;
 }
 
-/** Renders an accessible QR code image from an official INGAT OBAT payload with text fallback and copy action. */
+/** Renders an accessible QR code image from an official Pulih payload with text fallback and copy action. */
 export function QrDisplay({
   payload,
   label,

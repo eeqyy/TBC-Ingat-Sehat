@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import {
   BookOpen,
   CalendarDays,
-  HeartPulse,
   Home,
   Info,
   User,
@@ -29,22 +28,26 @@ export default function PmoLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-[#0F172A]">
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-[#F8FAFC] shadow-sm">
-        <header className="sticky top-0 z-20 border-b border-[#CBD5E1] bg-white px-4 py-3">
+    <div className="min-h-screen bg-paper-2 text-ink">
+      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-paper shadow-sm">
+        <header className="sticky top-0 z-20 border-b border-rule bg-surface-card px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/pmo"
-              className="flex min-h-[48px] items-center gap-2.5 rounded-xl px-1.5 py-1 text-[#0F172A] hover:bg-[#F0FDFA]"
+              className="flex min-h-[48px] items-center gap-2.5 rounded-input px-1.5 py-1 text-ink transition-colors hover:bg-paper-2"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F766E] text-white">
-                <HeartPulse className="h-5 w-5" aria-hidden="true" />
-              </span>
+              <img
+                src="/brand/pulih-ikon.svg"
+                alt="Logo Pulih"
+                width={36}
+                height={36}
+                className="h-9 w-9 shrink-0 rounded-[9px]"
+              />
               <span className="flex flex-col leading-tight">
-                <span className="text-base font-extrabold tracking-tight text-[#0F766E]">
-                  INGAT OBAT
+                <span className="font-display text-base font-extrabold tracking-tight text-accent">
+                  Pulih
                 </span>
-                <span className="text-xs font-medium text-[#334155]">
+                <span className="text-xs font-medium text-muted">
                   Portal Pendamping (PMO)
                 </span>
               </span>
@@ -53,9 +56,9 @@ export default function PmoLayout({ children }: { children: ReactNode }) {
             <Link
               href="/about"
               aria-label="Tentang & Disclaimer"
-              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-input border border-rule bg-surface-card px-3 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-paper-2 hover:text-accent-deep"
             >
-              <Info className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <Info className="h-4 w-4 text-accent" aria-hidden="true" />
               <span>Tentang</span>
             </Link>
           </div>
@@ -65,7 +68,7 @@ export default function PmoLayout({ children }: { children: ReactNode }) {
 
         <nav
           aria-label="Navigasi PMO"
-          className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#CBD5E1] bg-white"
+          className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-rule bg-surface-card"
         >
           <div className="grid grid-cols-4">
             {PMO_NAV_TABS.map((tab) => {
@@ -82,8 +85,8 @@ export default function PmoLayout({ children }: { children: ReactNode }) {
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-bold transition-colors ${
                     isActive
-                      ? 'bg-[#F0FDFA] text-[#0F766E]'
-                      : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                      ? 'bg-accent-soft text-accent-deep'
+                      : 'text-ink-2 hover:bg-paper hover:text-ink'
                   }`}
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />

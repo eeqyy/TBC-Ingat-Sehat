@@ -1,7 +1,7 @@
 import type { UserRole } from '@ingat-obat/shared';
 
 const VALID_ROLES = new Set<UserRole>(['doctor', 'patient', 'pmo']);
-const DEFAULT_WEB_URL = 'https://ingat-obat.vercel.app';
+const DEFAULT_WEB_URL = 'https://ingat-obat-ten.vercel.app';
 
 /** Type guard verifying whether an unknown value is a valid UserRole. */
 export function isUserRole(value: unknown): value is UserRole {

@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "INGAT OBAT",
-    "slug": "ingat-obat",
+    "name": "Pulih",
+    "slug": "pulih",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "ingatobat",
+    "scheme": "pulih",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F8FAFC",
+    "backgroundColor": "#F6FAF8",
     "android": {
-      "package": "id.itg.ingatobat",
+      "package": "id.itg.pulih",
       "permissions": [
         "CAMERA",
         "POST_NOTIFICATIONS"
@@ -19,7 +19,7 @@
       [
         "expo-notifications",
         {
-          "color": "#0F766E"
+          "color": "#2F6F52"
         }
       ],
       "expo-audio",
@@ -27,7 +27,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Izinkan INGAT OBAT mengakses kamera untuk memindai QR undangan atau akun PMO."
+          "cameraPermission": "Izinkan Pulih mengakses kamera untuk memindai QR undangan atau akun PMO."
         }
       ]
     ],

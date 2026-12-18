@@ -105,7 +105,7 @@ function LoginForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
       {errorMessage ? (
-        <div role="alert" className="dose-alert text-sm font-medium">
+        <div role="alert" className="pulih-alert text-sm font-medium">
           {errorMessage}
         </div>
       ) : null}
@@ -126,7 +126,7 @@ function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="contoh@email.com"
-          className="dose-input mt-2"
+          className="pulih-input mt-2"
         />
       </div>
 
@@ -147,7 +147,7 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Masukkan kata sandi"
-            className="dose-input pr-14"
+            className="pulih-input pr-14"
           />
           <button
             type="button"
@@ -169,7 +169,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="dose-btn dose-btn-primary w-full whitespace-nowrap !min-h-[56px]"
+        className="pulih-btn pulih-btn-primary w-full whitespace-nowrap !min-h-[56px]"
       >
         {isSubmitting ? (
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -184,14 +184,14 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="dose-paper flex min-h-screen flex-col text-ink">
+    <div className="pulih-canvas flex min-h-screen flex-col text-ink">
       <PublicHeader activePath="/login" />
 
-      <main className="dose-shell flex flex-1 flex-col justify-center py-10 sm:py-14">
-        <div className="dose-label mx-auto w-full max-w-lg p-6 sm:p-10">
+      <main className="pulih-shell flex flex-1 flex-col justify-center py-10 sm:py-14">
+        <div className="pulih-surface mx-auto w-full max-w-lg border border-rule p-6 sm:p-10">
           <div className="border-b border-rule pb-5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
-              Masuk ke INGAT OBAT
+              Masuk ke Pulih
             </h1>
             <p className="mt-2 text-base text-ink-2">
               Satu akun untuk Dokter, Pasien, dan PMO di Web maupun Mobile.
@@ -208,7 +208,7 @@ export default function LoginPage() {
             <LoginForm />
           </Suspense>
 
-          <div className="dose-label-stub mt-8 space-y-3 pt-6 text-center text-sm">
+          <div className="pulih-divider-dashed mt-8 space-y-3 pt-6 text-center text-sm">
             <p className="text-ink-2">
               Belum punya akun Pasien atau PMO?{' '}
               <Link

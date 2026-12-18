@@ -68,19 +68,19 @@ export function AboutCreditsContent({ compact = false }: AboutCreditsContentProp
     <div className={compact ? 'space-y-8' : 'space-y-12'}>
       <section
         aria-labelledby="disclaimer-medis-heading"
-        className="dose-band-ink rounded-card p-6 sm:p-8"
+        className="pulih-band-forest rounded-card p-6 sm:p-8"
       >
         <h2
           id="disclaimer-medis-heading"
-          className="font-display text-2xl font-bold text-paper"
+          className="font-display text-2xl font-bold text-accent-ink"
         >
           Disclaimer Medis
         </h2>
-        <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-paper">
-          INGAT OBAT berfungsi sebagai pengingat jadwal minum obat dan pencatat
-          kepatuhan harian bagi pasien Tuberkulosis dan Pengawas Minum Obat
-          (PMO). Aplikasi ini{' '}
-          <strong className="font-semibold text-accent-soft">
+        <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-accent-ink">
+          Pulih (Pendamping Untuk Literasi dan Informasi Harian) berfungsi
+          sebagai pengingat jadwal minum obat dan pencatat kepatuhan harian bagi
+          pasien Tuberkulosis dan Pengawas Minum Obat (PMO). Aplikasi ini{' '}
+          <strong className="font-semibold text-accent-mint">
             tidak menghitung, menentukan, atau mengubah dosis obat
           </strong>{' '}
           secara otomatis.
@@ -113,7 +113,7 @@ export function AboutCreditsContent({ compact = false }: AboutCreditsContentProp
               className="grid gap-1 py-4 sm:grid-cols-12 sm:items-center sm:gap-4"
             >
               <p className="font-medium text-ink sm:col-span-5">{member.name}</p>
-              <p className="dose-mono text-sm text-muted sm:col-span-3">
+              <p className="pulih-mono text-sm text-muted sm:col-span-3">
                 NIM {member.nim}
               </p>
               <p className="text-sm text-ink-2 sm:col-span-4 sm:text-right">

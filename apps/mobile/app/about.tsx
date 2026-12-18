@@ -108,7 +108,7 @@ export default function AboutScreen() {
           </Text>
           <Text style={styles.heroSubtitle}>
             Informasi batasan medis, tim pengembang, referensi kesehatan, serta
-            atribusi aset terbuka INGAT OBAT.
+            atribusi aset terbuka Pulih.
           </Text>
         </View>
 
@@ -120,7 +120,7 @@ export default function AboutScreen() {
             <Text style={styles.disclaimerTitle}>Disclaimer Medis</Text>
           </View>
           <Text style={styles.disclaimerBody}>
-            INGAT OBAT berfungsi sebagai pengingat jadwal minum obat dan
+            Pulih (Pendamping Untuk Literasi dan Informasi Harian) berfungsi sebagai pengingat jadwal minum obat dan
             pencatat kepatuhan harian bagi pasien Tuberkulosis dan Pengawas
             Minum Obat (PMO). Aplikasi ini{' '}
             <Text style={styles.boldText}>

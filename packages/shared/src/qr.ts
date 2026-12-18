@@ -1,4 +1,4 @@
-/** Supported two-way QR payload categories in INGAT OBAT. */
+/** Supported two-way QR payload categories in Pulih. */
 export type QrPayloadKind = 'patient' | 'invite' | 'pmo';
 
 /** Discriminated result returned by parseQrPayload. */
@@ -9,7 +9,7 @@ export type QrParseResult =
 const QR_NAMESPACE = 'ingatobat';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Formats an official INGAT OBAT QR payload string. */
+/** Formats an official Pulih QR payload string. */
 export function formatQrPayload(kind: QrPayloadKind, value: string): string {
   const trimmed = value.trim();
   if (!trimmed) {
@@ -30,13 +30,13 @@ export function formatQrPayload(kind: QrPayloadKind, value: string): string {
   return `${QR_NAMESPACE}:${kind}:${trimmed}`;
 }
 
-/** Strictly parses official INGAT OBAT QR strings and rejects invalid input with friendly Indonesian errors. */
+/** Strictly parses official Pulih QR strings and rejects invalid input with friendly Indonesian errors. */
 export function parseQrPayload(raw: string): QrParseResult {
   const trimmed = typeof raw === 'string' ? raw.trim() : '';
   if (!trimmed) {
     return {
       ok: false,
-      error: 'Kode QR kosong. Silakan pindai ulang kode QR resmi INGAT OBAT.',
+      error: 'Kode QR kosong. Silakan pindai ulang kode QR resmi Pulih.',
     };
   }
 
@@ -45,7 +45,7 @@ export function parseQrPayload(raw: string): QrParseResult {
     return {
       ok: false,
       error:
-        'Kode QR tidak dikenali. Pastikan Anda memindai kode QR resmi aplikasi INGAT OBAT.',
+        'Kode QR tidak dikenali. Pastikan Anda memindai kode QR resmi aplikasi Pulih.',
     };
   }
 
@@ -88,6 +88,6 @@ export function parseQrPayload(raw: string): QrParseResult {
   return {
     ok: false,
     error:
-      'Jenis kode QR tidak didukung. Gunakan QR Pasien, Undangan, atau PMO resmi INGAT OBAT.',
+      'Jenis kode QR tidak didukung. Gunakan QR Pasien, Undangan, atau PMO resmi Pulih.',
   };
 }

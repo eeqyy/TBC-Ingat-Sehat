@@ -1,4 +1,4 @@
--- INGAT OBAT — Idempotent Seed Script
+-- Pulih (Pendamping Untuk Literasi dan Informasi Harian) — Idempotent Seed Script
 -- 1) Seeds 3 Micro-Education Corner videos (30-60s, 1080p MP4 + Indonesian VTT)
 -- 2) Provisions demo accounts: Doctor (dokter@ingatobat.id), Patient (pasien@ingatobat.id), and PMO (pmo@ingatobat.id)
 -- 3) Seeds an active 180-day TB schedule, 13 historical adherence logs, today's pending slot, and active PMO link

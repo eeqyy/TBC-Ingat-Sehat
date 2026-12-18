@@ -43,7 +43,7 @@ describe('mobile role routing', () => {
   it('resolves doctor web dashboard URL with default and custom env', () => {
     delete process.env.EXPO_PUBLIC_WEB_URL;
     expect(getWebDoctorDashboardUrl()).toBe(
-      'https://ingat-obat.vercel.app/doctor',
+      'https://ingat-obat-ten.vercel.app/doctor',
     );
 
     process.env.EXPO_PUBLIC_WEB_URL = 'https://custom.ingatobat.id/';

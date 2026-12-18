@@ -207,7 +207,7 @@ export default function RegisterScreen() {
         >
           <View style={styles.card}>
             <View style={styles.heroBox}>
-              <Text style={styles.title}>Daftar Akun INGAT OBAT</Text>
+              <Text style={styles.title}>Daftar Akun Pulih</Text>
               <Text style={styles.subtitle}>
                 Pilih peran Anda sebagai Pasien atau PMO (Keluarga/Pendamping).
                 Akun langsung aktif tanpa perlu verifikasi email.

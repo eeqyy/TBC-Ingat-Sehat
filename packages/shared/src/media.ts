@@ -19,7 +19,7 @@ export interface AudioAssetEntry {
   category: 'alarm' | 'reminder' | 'praise' | 'sfx';
 }
 
-/** Manifest of all 6 INGAT OBAT audio files for web (/media/audio/<key>.wav) and mobile (<key>.wav). */
+/** Manifest of all 6 Pulih audio files for web (/media/audio/<key>.wav) and mobile (<key>.wav). */
 export const AUDIO_MANIFEST: Readonly<Record<AudioAssetKey, AudioAssetEntry>> = {
   alarm_gentle: {
     key: 'alarm_gentle',
@@ -81,7 +81,7 @@ export interface MascotStateConfig {
   captionSu: string;
 }
 
-/** Visual expression states for the INGAT OBAT 2D mascot. */
+/** Visual expression states for the Pulih 2D mascot. */
 export const MASCOT_STATES: Readonly<Record<MascotState, MascotStateConfig>> = {
   idle: {
     state: 'idle',

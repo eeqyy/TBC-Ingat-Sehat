@@ -35,7 +35,7 @@ const KEY_TAKEAWAYS_BY_ID: Readonly<Record<string, readonly string[]>> = {
   ],
   'edu-peran-pmo': [
     'Sapa dan ingatkan pasien dengan nada lembut serta penuh dukungan setiap hari.',
-    'Bantu memastikan obat benar-benar diminum dan tercatat di aplikasi INGAT OBAT.',
+    'Bantu memastikan obat benar-benar diminum dan tercatat di aplikasi Pulih.',
     'Apresiasi setiap minggu yang berhasil tuntas agar semangat sembuh tetap terjaga.',
   ],
 };

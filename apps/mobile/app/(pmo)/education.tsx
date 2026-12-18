@@ -27,7 +27,7 @@ import {
 import { mobileSupabase } from '@/lib/supabase';
 import { shouldUseSilentRefresh } from '@/services/dose-confirmation';
 
-const DEFAULT_WEB_BASE_URL = 'https://ingat-obat.vercel.app';
+const DEFAULT_WEB_BASE_URL = 'https://ingat-obat-ten.vercel.app';
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = {
   'dasar-pengobatan': 'Dasar Pengobatan',
@@ -48,7 +48,7 @@ const KEY_TAKEAWAYS_BY_ID: Readonly<Record<string, readonly string[]>> = {
   ],
   'edu-peran-pmo': [
     'Sapa dan ingatkan pasien dengan nada lembut serta penuh dukungan setiap hari.',
-    'Bantu memastikan obat benar-benar diminum dan tercatat di aplikasi INGAT OBAT.',
+    'Bantu memastikan obat benar-benar diminum dan tercatat di aplikasi Pulih.',
     'Apresiasi setiap minggu yang berhasil tuntas agar semangat sembuh tetap terjaga.',
   ],
 };

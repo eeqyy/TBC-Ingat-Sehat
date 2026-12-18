@@ -59,7 +59,7 @@ export default function EntryGateScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.badge}>
-        <Text style={styles.badgeText}>INGAT OBAT</Text>
+        <Text style={styles.badgeText}>Pulih</Text>
       </View>
       <ActivityIndicator size="large" color="#0F766E" style={styles.spinner} />
       <Text style={styles.title}>Memuat Akun Anda...</Text>
