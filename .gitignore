@@ -19,3 +19,8 @@ dist/
 # OS & logs
 .DS_Store
 pnpm-debug.log*
+
+# Non-code documents & presentation decks
+*.docx
+*.pptx
+*.zip
