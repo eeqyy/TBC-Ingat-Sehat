@@ -664,6 +664,12 @@ export function ScheduleEditorForm({
               id={`puskesmas-name-${patientId}`}
               type="text"
               value={form.puskesmas_name}
+              aria-invalid={Boolean(fieldErrors.puskesmas_name)}
+              aria-describedby={
+                fieldErrors.puskesmas_name
+                  ? `puskesmas-name-error-${patientId}`
+                  : undefined
+              }
               onChange={(event) =>
                 setForm((prev) => ({
                   ...prev,
@@ -673,6 +679,15 @@ export function ScheduleEditorForm({
               placeholder="Contoh: Puskesmas Tarogong"
               className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#94A3B8] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
             />
+            {fieldErrors.puskesmas_name ? (
+              <p
+                id={`puskesmas-name-error-${patientId}`}
+                role="alert"
+                className="mt-1 text-xs font-semibold text-[#B91C1C]"
+              >
+                {fieldErrors.puskesmas_name}
+              </p>
+            ) : null}
           </div>
 
           <div>
@@ -686,6 +701,12 @@ export function ScheduleEditorForm({
               id={`puskesmas-phone-${patientId}`}
               type="tel"
               value={form.puskesmas_phone}
+              aria-invalid={Boolean(fieldErrors.puskesmas_phone)}
+              aria-describedby={
+                fieldErrors.puskesmas_phone
+                  ? `puskesmas-phone-error-${patientId}`
+                  : undefined
+              }
               onChange={(event) =>
                 setForm((prev) => ({
                   ...prev,
@@ -695,6 +716,15 @@ export function ScheduleEditorForm({
               placeholder="Contoh: 0262123456"
               className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#94A3B8] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
             />
+            {fieldErrors.puskesmas_phone ? (
+              <p
+                id={`puskesmas-phone-error-${patientId}`}
+                role="alert"
+                className="mt-1 text-xs font-semibold text-[#B91C1C]"
+              >
+                {fieldErrors.puskesmas_phone}
+              </p>
+            ) : null}
           </div>
 
           <div>
@@ -708,6 +738,12 @@ export function ScheduleEditorForm({
               id={`puskesmas-maps-${patientId}`}
               type="url"
               value={form.puskesmas_maps_url}
+              aria-invalid={Boolean(fieldErrors.puskesmas_maps_url)}
+              aria-describedby={
+                fieldErrors.puskesmas_maps_url
+                  ? `puskesmas-maps-error-${patientId}`
+                  : undefined
+              }
               onChange={(event) =>
                 setForm((prev) => ({
                   ...prev,
@@ -717,6 +753,15 @@ export function ScheduleEditorForm({
               placeholder="https://maps.google.com/?q=..."
               className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#94A3B8] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
             />
+            {fieldErrors.puskesmas_maps_url ? (
+              <p
+                id={`puskesmas-maps-error-${patientId}`}
+                role="alert"
+                className="mt-1 text-xs font-semibold text-[#B91C1C]"
+              >
+                {fieldErrors.puskesmas_maps_url}
+              </p>
+            ) : null}
           </div>
         </div>
 

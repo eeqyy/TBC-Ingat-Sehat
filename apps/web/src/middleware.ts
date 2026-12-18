@@ -24,7 +24,18 @@ function buildRedirectWithCookies(
 
 /** Enforces unified Supabase session refresh and role-based route protection. */
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const requiredRole = isProtectedRoleRoute(pathname);
+  const isAuthPage = isPublicAuthRoute(pathname);
+
   if (!hasSupabaseEnv()) {
+    if (requiredRole !== null) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/login';
+      loginUrl.search = '';
+      loginUrl.searchParams.set('error', 'env_missing');
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next({ request });
   }
 
@@ -55,14 +66,11 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-  const requiredRole = isProtectedRoleRoute(pathname);
-  const isAuthPage = isPublicAuthRoute(pathname);
-
   if (!user) {
     if (requiredRole !== null) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = '/login';
+      loginUrl.search = '';
       loginUrl.searchParams.set('next', pathname);
       return buildRedirectWithCookies(loginUrl, response);
     }
@@ -85,6 +93,7 @@ export async function middleware(request: NextRequest) {
     if (requiredRole !== null) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = '/login';
+      loginUrl.search = '';
       loginUrl.searchParams.set('error', 'profile_unavailable');
       return buildRedirectWithCookies(loginUrl, response);
     }

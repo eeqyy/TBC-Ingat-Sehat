@@ -216,6 +216,11 @@ create index if not exists idx_education_videos_sort_order
 -- ---------------------------------------------------------------------------
 -- Enable Supabase Realtime broadcasts for live cross-device sync
 -- ---------------------------------------------------------------------------
+alter table public.medication_logs replica identity full;
+alter table public.treatment_schedules replica identity full;
+alter table public.pmo_links replica identity full;
+
+alter publication supabase_realtime add table public.profiles;
 alter publication supabase_realtime add table public.treatment_schedules;
 alter publication supabase_realtime add table public.medication_logs;
 alter publication supabase_realtime add table public.pmo_links;

@@ -61,9 +61,21 @@ describe('Supabase initial schema migration contract', () => {
     expect(normalized).toContain('pg_timezone_names');
   });
 
-  it('enables Supabase Realtime for treatment_schedules, medication_logs, and pmo_links', () => {
+  it('enables Supabase Realtime and REPLICA IDENTITY FULL for live cross-device sync', () => {
     const sql = readSql(SCHEMA_SQL_PATH).toLowerCase();
 
+    expect(sql).toContain(
+      'alter table public.medication_logs replica identity full',
+    );
+    expect(sql).toContain(
+      'alter table public.treatment_schedules replica identity full',
+    );
+    expect(sql).toContain(
+      'alter table public.pmo_links replica identity full',
+    );
+    expect(sql).toContain(
+      'alter publication supabase_realtime add table public.profiles',
+    );
     expect(sql).toContain(
       'alter publication supabase_realtime add table public.treatment_schedules',
     );
@@ -131,6 +143,21 @@ describe('Supabase RLS and SECURITY DEFINER RPC contract', () => {
     );
     expect(sql).toMatch(
       /on\s+public\.education_videos\s+for\s+insert\s+to\s+authenticated[\s\S]*?public\.get_my_role\(\)\s*=\s*'doctor'/,
+    );
+  });
+
+  it('blocks non-doctor direct updates to medication_logs slot identity and is_demo using current_user', () => {
+    const sql = readSql(RLS_RPC_SQL_PATH).toLowerCase();
+
+    expect(sql).toContain('prevent_patient_log_identity_mutation');
+    expect(sql).toContain("current_user in ('authenticated', 'anon')");
+    expect(sql).toMatch(/new\.patient_id\s+is\s+distinct\s+from\s+old\.patient_id/);
+    expect(sql).toMatch(/new\.schedule_id\s+is\s+distinct\s+from\s+old\.schedule_id/);
+    expect(sql).toMatch(/new\.log_date\s+is\s+distinct\s+from\s+old\.log_date/);
+    expect(sql).toMatch(/new\.scheduled_time\s+is\s+distinct\s+from\s+old\.scheduled_time/);
+    expect(sql).toMatch(/new\.is_demo\s+is\s+distinct\s+from\s+old\.is_demo/);
+    expect(sql).toMatch(
+      /create\s+trigger\s+trg_medication_logs_immutable_identity[\s\S]*?before\s+update\s+on\s+public\.medication_logs[\s\S]*?execute\s+function\s+public\.prevent_patient_log_identity_mutation\(\)/,
     );
   });
 

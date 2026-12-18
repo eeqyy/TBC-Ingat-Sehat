@@ -217,4 +217,29 @@ describe('ScheduleEditorForm', () => {
       (screen.getByLabelText(/catatan dokter/i) as HTMLTextAreaElement).value,
     ).toBe('Minum sesudah sarapan');
   });
+
+  it('displays inline field error and marks input invalid when puskesmas_phone exceeds 30 characters', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    render(
+      <ScheduleEditorForm
+        patientId="patient-1"
+        initialSchedule={null}
+        onSave={onSave}
+        now={FIXED_NOW}
+      />,
+    );
+
+    const phoneInput = screen.getByLabelText(/nomor telepon puskesmas/i);
+    fireEvent.change(phoneInput, { target: { value: '0'.repeat(31) } });
+
+    await user.click(screen.getByRole('button', { name: /simpan jadwal/i }));
+
+    expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+    const errorEl = await screen.findByText(/at most 30 character/i);
+    expect(errorEl).toBeInTheDocument();
+    expect(errorEl).toHaveAttribute('role', 'alert');
+    expect(onSave).not.toHaveBeenCalled();
+  });
 });

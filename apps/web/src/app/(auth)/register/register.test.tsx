@@ -6,6 +6,7 @@ const mockPush = vi.fn();
 const mockReplace = vi.fn();
 const mockRefresh = vi.fn();
 const mockSignUp = vi.fn();
+const mockSignInWithPassword = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -19,6 +20,7 @@ vi.mock('@/lib/supabase/client', () => ({
   createBrowserSupabaseClient: () => ({
     auth: {
       signUp: mockSignUp,
+      signInWithPassword: mockSignInWithPassword,
     },
   }),
 }));
@@ -156,6 +158,81 @@ describe('RegisterPage', () => {
         },
       });
     });
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/pmo');
+    });
+  });
+
+  it('falls back to signInWithPassword when signUp returns null session, and shows guidance if session stays null', async () => {
+    const user = userEvent.setup();
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: { id: 'user-patient-2' },
+        session: null,
+      },
+      error: null,
+    });
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: {
+        user: null,
+        session: null,
+      },
+      error: { message: 'Email not confirmed' },
+    });
+
+    render(<RegisterPage />);
+
+    await user.type(screen.getByLabelText(/nama lengkap/i), 'Budi Santoso');
+    await user.type(screen.getByLabelText(/email/i), 'budi@example.com');
+    await user.type(screen.getByLabelText(/nomor hp/i), '081234567891');
+    await user.type(
+      screen.getByLabelText(/nik \(16 digit\)/i),
+      '3205010101800002',
+    );
+    await user.type(screen.getByLabelText(/^kata sandi$/i), 'rahasia123');
+
+    await user.click(screen.getByRole('button', { name: /buat akun/i }));
+
+    await waitFor(() => {
+      expect(mockSignInWithPassword).toHaveBeenCalledWith({
+        email: 'budi@example.com',
+        password: 'rahasia123',
+      });
+    });
+
+    expect(
+      await screen.findByText(/konfirmasi email di supabase sebelum masuk/i),
+    ).toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('redirects to dashboard when signUp returns null session but signInWithPassword succeeds', async () => {
+    const user = userEvent.setup();
+    mockSignUp.mockResolvedValueOnce({
+      data: {
+        user: { id: 'user-pmo-2' },
+        session: null,
+      },
+      error: null,
+    });
+    mockSignInWithPassword.mockResolvedValueOnce({
+      data: {
+        user: { id: 'user-pmo-2' },
+        session: { access_token: 'tok-2' },
+      },
+      error: null,
+    });
+
+    render(<RegisterPage />);
+
+    await user.click(screen.getByRole('radio', { name: /pmo/i }));
+    await user.type(screen.getByLabelText(/nama lengkap/i), 'Dewi Lestari');
+    await user.type(screen.getByLabelText(/email/i), 'dewi@example.com');
+    await user.type(screen.getByLabelText(/nomor hp/i), '081234567892');
+    await user.type(screen.getByLabelText(/^kata sandi$/i), 'rahasia123');
+
+    await user.click(screen.getByRole('button', { name: /buat akun/i }));
 
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith('/pmo');
