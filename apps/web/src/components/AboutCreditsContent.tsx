@@ -1,5 +1,3 @@
-import { BookOpen, HeartHandshake, ShieldAlert, Users } from 'lucide-react';
-
 interface TeamMember {
   name: string;
   nim: string;
@@ -67,106 +65,81 @@ export interface AboutCreditsContentProps {
  */
 export function AboutCreditsContent({ compact = false }: AboutCreditsContentProps) {
   return (
-    <div className={compact ? 'space-y-6' : 'space-y-8'}>
+    <div className={compact ? 'space-y-8' : 'space-y-12'}>
       <section
         aria-labelledby="disclaimer-medis-heading"
-        className="rounded-2xl border-2 border-[#D97706] bg-[#FFFBEB] p-6 text-[#0F172A] shadow-sm"
+        className="dose-band-ink rounded-card p-6 sm:p-8"
       >
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 rounded-xl bg-[#D97706] p-2.5 text-white">
-            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-2">
-            <h2
-              id="disclaimer-medis-heading"
-              className="text-xl font-bold text-[#92400E]"
-            >
-              Disclaimer Medis
-            </h2>
-            <p className="text-base leading-relaxed text-[#0F172A]">
-              INGAT OBAT berfungsi sebagai pengingat jadwal minum obat dan
-              pencatat kepatuhan harian bagi pasien Tuberkulosis dan Pengawas
-              Minum Obat (PMO). Aplikasi ini{' '}
-              <strong>
-                tidak menghitung, menentukan, atau mengubah dosis obat
-              </strong>{' '}
-              secara otomatis.
-            </p>
-            <p className="text-base leading-relaxed text-[#334155]">
-              Seluruh jadwal minum obat dan catatan medis berasal dari input
-              dokter atau petugas Puskesmas saat pemeriksaan. Apabila muncul
-              keluhan atau efek samping, segera hubungi Puskesmas atau dokter
-              yang menangani Anda.
-            </p>
-          </div>
-        </div>
+        <h2
+          id="disclaimer-medis-heading"
+          className="font-display text-2xl font-bold text-paper"
+        >
+          Disclaimer Medis
+        </h2>
+        <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-paper">
+          INGAT OBAT berfungsi sebagai pengingat jadwal minum obat dan pencatat
+          kepatuhan harian bagi pasien Tuberkulosis dan Pengawas Minum Obat
+          (PMO). Aplikasi ini{' '}
+          <strong className="font-semibold text-accent-soft">
+            tidak menghitung, menentukan, atau mengubah dosis obat
+          </strong>{' '}
+          secara otomatis.
+        </p>
+        <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-accent-soft">
+          Seluruh jadwal minum obat dan catatan medis berasal dari input dokter
+          atau petugas Puskesmas saat pemeriksaan. Apabila muncul keluhan atau
+          efek samping, segera hubungi Puskesmas atau dokter yang menangani
+          Anda.
+        </p>
       </section>
 
-      <section
-        aria-labelledby="tim-pengembang-heading"
-        className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-sm"
-      >
-        <div className="mb-4 flex items-center gap-3">
-          <div className="rounded-xl bg-[#F0FDFA] p-2.5 text-[#0F766E]">
-            <Users className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div>
-            <h2
-              id="tim-pengembang-heading"
-              className="text-xl font-bold text-[#0F172A]"
-            >
-              Identitas Tim Pengembang (Kelompok 1)
-            </h2>
-            <p className="text-sm font-medium text-[#334155]">
-              Mata Kuliah Sistem Multimedia: ITG Peduli TBC (Subtema Pengobatan)
-            </p>
-          </div>
+      <section aria-labelledby="tim-pengembang-heading">
+        <div className="border-b border-rule pb-3">
+          <h2
+            id="tim-pengembang-heading"
+            className="font-display text-2xl font-bold text-ink"
+          >
+            Identitas Tim Pengembang (Kelompok 1)
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Mata Kuliah Sistem Multimedia: ITG Peduli TBC (Subtema Pengobatan)
+          </p>
         </div>
 
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="divide-y divide-rule border-b border-rule">
           {TEAM_MEMBERS.map((member) => (
             <li
               key={member.nim}
-              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3"
+              className="grid gap-1 py-4 sm:grid-cols-12 sm:items-center sm:gap-4"
             >
-              <p className="text-base font-semibold text-[#0F172A]">
-                {member.name}
+              <p className="font-medium text-ink sm:col-span-5">{member.name}</p>
+              <p className="dose-mono text-sm text-muted sm:col-span-3">
+                NIM {member.nim}
               </p>
-              <p className="text-sm text-[#334155]">
-                NIM {member.nim} : {member.role}
+              <p className="text-sm text-ink-2 sm:col-span-4 sm:text-right">
+                {member.role}
               </p>
             </li>
           ))}
         </ul>
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <section
-          aria-labelledby="referensi-kesehatan-heading"
-          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-sm"
-        >
-          <div className="mb-4 flex items-center gap-3">
-            <div className="rounded-xl bg-[#F0FDFA] p-2.5 text-[#0F766E]">
-              <BookOpen className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2
-              id="referensi-kesehatan-heading"
-              className="text-xl font-bold text-[#0F172A]"
-            >
-              Referensi Materi Kesehatan
-            </h2>
-          </div>
+      <div className="grid gap-10 md:grid-cols-2">
+        <section aria-labelledby="referensi-kesehatan-heading">
+          <h2
+            id="referensi-kesehatan-heading"
+            className="border-b border-rule pb-3 font-display text-xl font-bold text-ink"
+          >
+            Referensi Materi Kesehatan
+          </h2>
 
-          <ul className="space-y-3">
+          <ul className="divide-y divide-rule">
             {HEALTH_REFERENCES.map((ref) => (
-              <li
-                key={ref.title}
-                className="rounded-xl bg-[#F0FDFA] p-3.5 text-[#0F172A]"
-              >
-                <p className="text-base font-semibold text-[#0F766E]">
+              <li key={ref.title} className="py-4">
+                <p className="text-base font-semibold text-accent-deep">
                   {ref.title}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                <p className="mt-1 text-sm leading-relaxed text-ink-2">
                   {ref.detail}
                 </p>
               </li>
@@ -174,33 +147,27 @@ export function AboutCreditsContent({ compact = false }: AboutCreditsContentProp
           </ul>
         </section>
 
-        <section
-          aria-labelledby="atribusi-aset-heading"
-          className="rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-sm"
-        >
-          <div className="mb-4 flex items-center gap-3">
-            <div className="rounded-xl bg-[#F0FDF4] p-2.5 text-[#15803D]">
-              <HeartHandshake className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2
-              id="atribusi-aset-heading"
-              className="text-xl font-bold text-[#0F172A]"
-            >
-              Atribusi Aset & Lisensi
-            </h2>
-          </div>
+        <section aria-labelledby="atribusi-aset-heading">
+          <h2
+            id="atribusi-aset-heading"
+            className="border-b border-rule pb-3 font-display text-xl font-bold text-ink"
+          >
+            Atribusi Aset & Lisensi
+          </h2>
 
-          <div className="space-y-3 text-sm leading-relaxed text-[#334155]">
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <p className="font-semibold text-[#0F172A]">Karya Orisinal Tim</p>
+          <div className="divide-y divide-rule text-sm leading-relaxed text-ink-2">
+            <div className="py-4">
+              <p className="text-base font-semibold text-ink">
+                Karya Orisinal Tim
+              </p>
               <p className="mt-1">
                 Ilustrasi karakter maskot paru-paru 2D, naskah penyemangat bebas
                 stigma, rekaman suara Bahasa Indonesia dan Bahasa Sunda, serta
                 video edukasi mikro diproduksi oleh Kelompok 1.
               </p>
             </div>
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-              <p className="font-semibold text-[#0F172A]">
+            <div className="py-4">
+              <p className="text-base font-semibold text-ink">
                 Aset Terbuka (Creative Commons & Open Source)
               </p>
               <p className="mt-1">

@@ -144,47 +144,44 @@ export default function RegisterPage() {
     }
   }
 
+  const submitLabel = isSubmitting ? 'Membuat Akun…' : 'Buat Akun & Masuk';
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="dose-paper flex min-h-screen flex-col text-ink">
       <PublicHeader activePath="/register" />
 
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
-        <div className="rounded-3xl border border-[#CBD5E1] bg-white p-6 shadow-sm sm:p-8">
-          <div className="rounded-2xl bg-[#F0FDFA] p-4">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+      <main className="dose-shell flex-1 py-10 sm:py-14">
+        <div className="dose-label mx-auto w-full max-w-xl p-6 sm:p-10">
+          <div className="border-b border-rule pb-5">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
               Daftar Akun INGAT OBAT
             </h1>
-            <p className="mt-1 text-base text-[#334155]">
+            <p className="mt-2 text-base text-ink-2">
               Pilih peran Anda sebagai Pasien atau PMO (Keluarga/Pendamping).
               Akun langsung aktif tanpa perlu verifikasi email.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
             {submitError ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-[#D97706] bg-[#FFFBEB] p-4 text-sm font-semibold text-[#92400E]"
-              >
+              <div role="alert" className="dose-alert text-sm font-medium">
                 {submitError}
               </div>
             ) : null}
 
             <fieldset>
-              <legend className="text-base font-bold text-[#0F172A]">
+              <legend className="text-sm font-medium text-ink">
                 Daftar Sebagai
               </legend>
               <div
                 role="radiogroup"
                 aria-label="Pilih peran akun"
-                className="mt-2 grid gap-3 sm:grid-cols-2"
+                className="mt-2.5 grid gap-3 sm:grid-cols-2"
               >
                 <label
                   htmlFor="role-patient"
-                  className={`flex min-h-[72px] items-start gap-3 rounded-2xl border-2 p-4 transition-colors ${
-                    role === 'patient'
-                      ? 'border-[#0F766E] bg-[#F0FDFA]'
-                      : 'border-[#CBD5E1] bg-white hover:border-[#0F766E]'
+                  className={`dose-key ${
+                    role === 'patient' ? 'dose-key--checked' : ''
                   }`}
                 >
                   <input
@@ -194,19 +191,19 @@ export default function RegisterPage() {
                     value="patient"
                     checked={role === 'patient'}
                     onChange={() => handleRoleChange('patient')}
-                    className="mt-1 h-5 w-5 accent-[#0F766E]"
+                    className="mt-1 h-5 w-5 accent-accent"
                   />
                   <span className="flex-1">
-                    <span className="flex items-center gap-1.5 text-base font-bold text-[#0F172A]">
+                    <span className="flex items-center gap-1.5 text-base font-medium text-ink">
                       Pasien
                       {role === 'patient' ? (
                         <CheckCircle2
-                          className="h-4 w-4 text-[#15803D]"
+                          className="h-4 w-4 text-accent-deep"
                           aria-hidden="true"
                         />
                       ) : null}
                     </span>
-                    <span className="mt-0.5 block text-sm text-[#334155]">
+                    <span className="mt-0.5 block text-sm text-ink-2">
                       Pasien yang menjalani pengobatan TBC harian
                     </span>
                   </span>
@@ -214,10 +211,8 @@ export default function RegisterPage() {
 
                 <label
                   htmlFor="role-pmo"
-                  className={`flex min-h-[72px] items-start gap-3 rounded-2xl border-2 p-4 transition-colors ${
-                    role === 'pmo'
-                      ? 'border-[#0F766E] bg-[#F0FDFA]'
-                      : 'border-[#CBD5E1] bg-white hover:border-[#0F766E]'
+                  className={`dose-key ${
+                    role === 'pmo' ? 'dose-key--checked' : ''
                   }`}
                 >
                   <input
@@ -227,25 +222,25 @@ export default function RegisterPage() {
                     value="pmo"
                     checked={role === 'pmo'}
                     onChange={() => handleRoleChange('pmo')}
-                    className="mt-1 h-5 w-5 accent-[#0F766E]"
+                    className="mt-1 h-5 w-5 accent-accent"
                   />
                   <span className="flex-1">
-                    <span className="flex items-center gap-1.5 text-base font-bold text-[#0F172A]">
+                    <span className="flex items-center gap-1.5 text-base font-medium text-ink">
                       PMO (Pendamping)
                       {role === 'pmo' ? (
                         <CheckCircle2
-                          className="h-4 w-4 text-[#15803D]"
+                          className="h-4 w-4 text-accent-deep"
                           aria-hidden="true"
                         />
                       ) : null}
                     </span>
-                    <span className="mt-0.5 block text-sm text-[#334155]">
+                    <span className="mt-0.5 block text-sm text-ink-2">
                       Keluarga atau kerabat Pengawas Minum Obat
                     </span>
                   </span>
                 </label>
               </div>
-              <p className="mt-2 text-xs text-[#334155]">
+              <p className="mt-2.5 text-xs text-muted">
                 Akun dokter dan petugas Puskesmas dikelola langsung oleh admin
                 klinik melalui halaman Masuk.
               </p>
@@ -254,7 +249,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="register-full-name"
-                className="block text-base font-semibold text-[#0F172A]"
+                className="block text-sm font-medium text-ink"
               >
                 Nama Lengkap
               </label>
@@ -271,12 +266,12 @@ export default function RegisterPage() {
                 aria-describedby={
                   fieldErrors.full_name ? 'register-full-name-error' : undefined
                 }
-                className="mt-2 min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white px-4 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+                className="dose-input mt-2"
               />
               {fieldErrors.full_name ? (
                 <p
                   id="register-full-name-error"
-                  className="mt-1 text-sm font-medium text-[#92400E]"
+                  className="mt-1.5 text-sm font-medium text-error"
                 >
                   {fieldErrors.full_name}
                 </p>
@@ -284,10 +279,10 @@ export default function RegisterPage() {
             </div>
 
             {role === 'patient' ? (
-              <div className="rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] p-4">
+              <div className="border-y border-rule bg-paper-2/60 px-4 py-4">
                 <label
                   htmlFor="register-nik"
-                  className="block text-base font-semibold text-[#0F172A]"
+                  className="block text-sm font-medium text-ink"
                 >
                   NIK (16 digit)
                 </label>
@@ -305,12 +300,9 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.nik ? 'register-nik-error' : 'register-nik-help'
                   }
-                  className="mt-2 min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white px-4 text-base tracking-wider text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+                  className="dose-input dose-mono mt-2"
                 />
-                <p
-                  id="register-nik-help"
-                  className="mt-1.5 text-sm text-[#334155]"
-                >
+                <p id="register-nik-help" className="mt-1.5 text-sm text-ink-2">
                   Digunakan oleh Dokter saat pemeriksaan untuk mencari akun Anda
                   dan mengatur jadwal pengobatan.
                 </p>
@@ -318,7 +310,7 @@ export default function RegisterPage() {
                   <p
                     id="register-nik-error"
                     role="alert"
-                    className="mt-1.5 text-sm font-semibold text-[#92400E]"
+                    className="mt-1.5 text-sm font-medium text-error"
                   >
                     {fieldErrors.nik}
                   </p>
@@ -330,7 +322,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="register-email"
-                  className="block text-base font-semibold text-[#0F172A]"
+                  className="block text-sm font-medium text-ink"
                 >
                   Email
                 </label>
@@ -347,12 +339,12 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.email ? 'register-email-error' : undefined
                   }
-                  className="mt-2 min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white px-4 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+                  className="dose-input mt-2"
                 />
                 {fieldErrors.email ? (
                   <p
                     id="register-email-error"
-                    className="mt-1 text-sm font-medium text-[#92400E]"
+                    className="mt-1.5 text-sm font-medium text-error"
                   >
                     {fieldErrors.email}
                   </p>
@@ -362,7 +354,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="register-phone"
-                  className="block text-base font-semibold text-[#0F172A]"
+                  className="block text-sm font-medium text-ink"
                 >
                   Nomor HP / WhatsApp
                 </label>
@@ -379,12 +371,12 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.phone ? 'register-phone-error' : undefined
                   }
-                  className="mt-2 min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white px-4 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+                  className="dose-input mt-2"
                 />
                 {fieldErrors.phone ? (
                   <p
                     id="register-phone-error"
-                    className="mt-1 text-sm font-medium text-[#92400E]"
+                    className="mt-1.5 text-sm font-medium text-error"
                   >
                     {fieldErrors.phone}
                   </p>
@@ -395,7 +387,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="register-language"
-                className="block text-base font-semibold text-[#0F172A]"
+                className="block text-sm font-medium text-ink"
               >
                 Bahasa Pengingat & Suara
               </label>
@@ -406,7 +398,7 @@ export default function RegisterPage() {
                 onChange={(e) =>
                   setPreferredLanguage(e.target.value as AudioLanguage)
                 }
-                className="mt-2 min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white px-4 text-base text-[#0F172A] focus:border-[#0F766E]"
+                className="dose-input mt-2"
               >
                 <option value="id">Bahasa Indonesia</option>
                 <option value="su">Basa Sunda</option>
@@ -416,7 +408,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="register-password"
-                className="block text-base font-semibold text-[#0F172A]"
+                className="block text-sm font-medium text-ink"
               >
                 Kata Sandi
               </label>
@@ -434,7 +426,7 @@ export default function RegisterPage() {
                   aria-describedby={
                     fieldErrors.password ? 'register-password-error' : undefined
                   }
-                  className="min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white py-2 pr-14 pl-4 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+                  className="dose-input pr-14"
                 />
                 <button
                   type="button"
@@ -444,7 +436,7 @@ export default function RegisterPage() {
                       ? 'Sembunyikan kata sandi'
                       : 'Tampilkan kata sandi'
                   }
-                  className="absolute inset-y-1 right-1 inline-flex min-w-[48px] items-center justify-center rounded-lg text-[#334155] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+                  className="absolute inset-y-1 right-1 inline-flex min-w-[44px] items-center justify-center rounded-input text-muted transition-colors hover:bg-paper-2 hover:text-ink"
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -456,7 +448,7 @@ export default function RegisterPage() {
               {fieldErrors.password ? (
                 <p
                   id="register-password-error"
-                  className="mt-1 text-sm font-medium text-[#92400E]"
+                  className="mt-1.5 text-sm font-medium text-error"
                 >
                   {fieldErrors.password}
                 </p>
@@ -466,39 +458,34 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#115E59] disabled:opacity-70"
+              className="dose-btn dose-btn-primary w-full whitespace-nowrap !min-h-[56px]"
             >
               {isSubmitting ? (
-                <>
-                  <Loader2
-                    className="h-5 w-5 animate-spin"
-                    aria-hidden="true"
-                  />
-                  Membuat Akun...
-                </>
+                <Loader2
+                  className="h-5 w-5 animate-spin"
+                  aria-hidden="true"
+                />
               ) : (
-                <>
-                  <UserPlus className="h-5 w-5" aria-hidden="true" />
-                  Buat Akun & Masuk
-                </>
+                <UserPlus className="h-5 w-5" aria-hidden="true" />
               )}
+              <span>{submitLabel}</span>
             </button>
           </form>
 
-          <div className="mt-6 space-y-3 border-t border-[#E2E8F0] pt-5 text-center text-base">
-            <p className="text-[#334155]">
+          <div className="dose-label-stub mt-8 space-y-3 pt-6 text-center text-sm">
+            <p className="text-ink-2">
               Sudah punya akun?{' '}
               <Link
                 href="/login"
-                className="font-bold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+                className="font-medium text-accent-deep underline underline-offset-4 hover:text-ink"
               >
                 Masuk di Sini
               </Link>
             </p>
-            <p className="text-sm text-[#334155]">
+            <p>
               <Link
                 href="/about"
-                className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+                className="font-medium text-muted underline underline-offset-4 hover:text-accent-deep"
               >
                 Baca Disclaimer Medis & Kredit Tim
               </Link>

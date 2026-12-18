@@ -5,29 +5,31 @@ import { PublicHeader } from '@/components/PublicHeader';
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="dose-paper flex min-h-screen flex-col text-ink">
       <PublicHeader activePath="/about" />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mb-6">
+      <main className="dose-shell flex-1 py-10 sm:py-14">
+        <div className="max-w-3xl">
           <Link
             href="/"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-3 text-base font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
+            className="dose-nav-link -ml-3 text-accent-deep"
           >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Kembali ke Beranda
           </Link>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A]">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
             Tentang INGAT OBAT, Disclaimer Medis, & Kredit
           </h1>
-          <p className="mt-2 text-base leading-relaxed text-[#334155]">
+          <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-ink-2">
             Informasi resmi mengenai batasan medis aplikasi, identitas tim
             pengembang Kelompok 1, sumber referensi kesehatan, serta atribusi
             aset multimedia.
           </p>
         </div>
 
-        <AboutCreditsContent />
+        <div className="mt-10">
+          <AboutCreditsContent />
+        </div>
       </main>
     </div>
   );

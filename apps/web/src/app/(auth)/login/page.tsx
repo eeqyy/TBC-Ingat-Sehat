@@ -35,6 +35,9 @@ function LoginForm() {
     if (queryError === 'profile_unavailable') {
       return 'Profil akun belum ditemukan. Silakan masuk kembali atau hubungi petugas Puskesmas.';
     }
+    if (queryError === 'env_missing') {
+      return 'Konfigurasi Supabase belum diisi pada file .env.local sehingga akses portal terproteksi belum aktif.';
+    }
     return null;
   });
 
@@ -97,13 +100,12 @@ function LoginForm() {
     }
   }
 
+  const submitLabel = isSubmitting ? 'Memeriksa Akun…' : 'Masuk ke Akun';
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
       {errorMessage ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-[#D97706] bg-[#FFFBEB] p-4 text-sm font-semibold text-[#92400E]"
-        >
+        <div role="alert" className="dose-alert text-sm font-medium">
           {errorMessage}
         </div>
       ) : null}
@@ -111,7 +113,7 @@ function LoginForm() {
       <div>
         <label
           htmlFor="login-email"
-          className="block text-base font-semibold text-[#0F172A]"
+          className="block text-sm font-medium text-ink"
         >
           Email
         </label>
@@ -124,14 +126,14 @@ function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="contoh@email.com"
-          className="mt-2 min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white px-4 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+          className="dose-input mt-2"
         />
       </div>
 
       <div>
         <label
           htmlFor="login-password"
-          className="block text-base font-semibold text-[#0F172A]"
+          className="block text-sm font-medium text-ink"
         >
           Kata Sandi
         </label>
@@ -145,7 +147,7 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Masukkan kata sandi"
-            className="min-h-[52px] w-full rounded-xl border border-[#94A3B8] bg-white py-2 pr-14 pl-4 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E]"
+            className="dose-input pr-14"
           />
           <button
             type="button"
@@ -153,7 +155,7 @@ function LoginForm() {
             aria-label={
               showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
             }
-            className="absolute inset-y-1 right-1 inline-flex min-w-[48px] items-center justify-center rounded-lg text-[#334155] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+            className="absolute inset-y-1 right-1 inline-flex min-w-[44px] items-center justify-center rounded-input text-muted transition-colors hover:bg-paper-2 hover:text-ink"
           >
             {showPassword ? (
               <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -167,19 +169,14 @@ function LoginForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0F766E] px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#115E59] disabled:opacity-70"
+        className="dose-btn dose-btn-primary w-full whitespace-nowrap !min-h-[56px]"
       >
         {isSubmitting ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-            Memeriksa Akun...
-          </>
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
         ) : (
-          <>
-            <LogIn className="h-5 w-5" aria-hidden="true" />
-            Masuk ke Akun
-          </>
+          <LogIn className="h-5 w-5" aria-hidden="true" />
         )}
+        <span>{submitLabel}</span>
       </button>
     </form>
   );
@@ -187,44 +184,44 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="dose-paper flex min-h-screen flex-col text-ink">
       <PublicHeader activePath="/login" />
 
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-8 sm:px-6">
-        <div className="rounded-3xl border border-[#CBD5E1] bg-white p-6 shadow-sm sm:p-8">
-          <div className="rounded-2xl bg-[#F0FDFA] p-4">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+      <main className="dose-shell flex flex-1 flex-col justify-center py-10 sm:py-14">
+        <div className="dose-label mx-auto w-full max-w-lg p-6 sm:p-10">
+          <div className="border-b border-rule pb-5">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
               Masuk ke INGAT OBAT
             </h1>
-            <p className="mt-1 text-base text-[#334155]">
+            <p className="mt-2 text-base text-ink-2">
               Satu akun untuk Dokter, Pasien, dan PMO di Web maupun Mobile.
             </p>
           </div>
 
           <Suspense
             fallback={
-              <div className="mt-6 rounded-xl bg-[#F8FAFC] p-6 text-center text-sm text-[#334155]">
-                Memuat formulir masuk...
+              <div className="mt-6 py-6 text-center text-sm text-muted">
+                Memuat formulir masuk…
               </div>
             }
           >
             <LoginForm />
           </Suspense>
 
-          <div className="mt-6 space-y-3 border-t border-[#E2E8F0] pt-5 text-center text-base">
-            <p className="text-[#334155]">
+          <div className="dose-label-stub mt-8 space-y-3 pt-6 text-center text-sm">
+            <p className="text-ink-2">
               Belum punya akun Pasien atau PMO?{' '}
               <Link
                 href="/register"
-                className="font-bold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+                className="font-medium text-accent-deep underline underline-offset-4 hover:text-ink"
               >
                 Daftar Sekarang
               </Link>
             </p>
-            <p className="text-sm text-[#334155]">
+            <p>
               <Link
                 href="/about"
-                className="font-semibold text-[#0F766E] underline underline-offset-4 hover:text-[#115E59]"
+                className="font-medium text-muted underline underline-offset-4 hover:text-accent-deep"
               >
                 Lihat Disclaimer Medis & Kredit Tim
               </Link>
