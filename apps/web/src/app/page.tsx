@@ -5,6 +5,9 @@ import { PublicHeader } from '@/components/PublicHeader';
 import {
   PulihFaqAccordion,
   PulihHeroSimulator,
+  PulihMotionShell,
+  PulihMotionToggle,
+  PulihReveal,
   PulihRoleExplorer,
 } from '@/components/PulihHomeInteractive';
 import { getDashboardPathForRole } from '@/lib/routing';
@@ -76,6 +79,34 @@ const PLATFORM_ACCESS_ROWS = [
   },
 ] as const;
 
+/** Decorative two-leaf sprout silhouette derived directly from Pulih logo geometry. */
+function BotanicalSproutWatermark({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      aria-hidden="true"
+      className={className}
+      fill="none"
+    >
+      <path
+        d="M100 156V86"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M100 98C70 98 50 80 48 50C78 50 98 68 100 98Z"
+        fill="currentColor"
+      />
+      <path
+        d="M100 86C100 56 120 36 152 34C152 64 132 84 100 86Z"
+        fill="currentColor"
+        fillOpacity="0.65"
+      />
+    </svg>
+  );
+}
+
 export default async function HomePage() {
   if (hasSupabaseEnv()) {
     try {
@@ -102,13 +133,19 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="pulih-canvas flex min-h-screen flex-col text-ink">
+    <PulihMotionShell>
       <PublicHeader activePath="/" />
 
       <main className="flex-1">
-        {/* 1. Asymmetric Hero + Live Interactive Preview (ENERGY 2 / RHYTHM 3) */}
+        {/* 1. Asymmetric Hero + Living Botanical Canopy + Interactive Simulator */}
         <section className="pulih-hero-backdrop border-b border-rule">
-          <div className="pulih-shell grid items-center gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
+          <div className="pulih-ambient-layer" aria-hidden="true">
+            <div className="pulih-ambient-orb pulih-ambient-orb--mint" />
+            <div className="pulih-ambient-orb pulih-ambient-orb--sage" />
+            <BotanicalSproutWatermark className="pulih-ambient-leaf pulih-ambient-leaf--hero" />
+          </div>
+
+          <div className="pulih-shell relative z-10 grid items-center gap-10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
             <div className="min-w-0 lg:col-span-7">
               <p className="text-sm font-semibold text-accent-deep">
                 Pulih: Pendamping Untuk Literasi dan Informasi Harian
@@ -136,9 +173,9 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              {/* Real product-fact rail (no fabricated metrics) */}
-              <dl className="mt-10 grid grid-cols-1 gap-4 border-t border-rule pt-6 sm:grid-cols-3">
-                <div>
+              {/* Real product-fact cards with tactile hover */}
+              <dl className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="pulih-fact-card">
                   <dt className="text-xs font-medium text-muted">
                     Cakupan terapi
                   </dt>
@@ -146,23 +183,27 @@ export default async function HomePage() {
                     180 hari (2 fase)
                   </dd>
                 </div>
-                <div>
+                <div className="pulih-fact-card">
                   <dt className="text-xs font-medium text-muted">
-                    Bahasa pengingat suara
+                    Pengingat suara
                   </dt>
                   <dd className="mt-1 text-base font-semibold text-ink">
-                    Indonesia & Basa Sunda
+                    Indonesia & Sunda
                   </dd>
                 </div>
-                <div>
+                <div className="pulih-fact-card">
                   <dt className="text-xs font-medium text-muted">
                     Akses perangkat
                   </dt>
                   <dd className="mt-1 text-base font-semibold text-ink">
-                    Web (iOS/PC) & Android
+                    Web (iOS) & Android
                   </dd>
                 </div>
               </dl>
+
+              <div className="mt-5">
+                <PulihMotionToggle />
+              </div>
             </div>
 
             <div className="min-w-0 lg:col-span-5">
@@ -177,81 +218,83 @@ export default async function HomePage() {
           aria-labelledby="terapi-180-heading"
           className="pulih-shell py-16 lg:py-24"
         >
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <h2
-                id="terapi-180-heading"
-                className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl"
-              >
-                Mengapa pendampingan penuh 6 bulan menentukan kesembuhan?
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-ink-2">
-                Mengacu pada pedoman Kemenkes RI (TOSS TBC) dan WHO, pengobatan
-                TBC sensitif obat berlangsung dalam dua tahap berurutan selama
-                180 hari. Tantangan terbesar bukan hanya memulai terapi,
-                melainkan menjaga ritme minum obat ketika kondisi tubuh mulai
-                terasa membaik.
-              </p>
-
-              {/* Visual 2-phase timeline anatomy */}
-              <div className="pulih-panel mt-7 p-5">
-                <div className="flex items-center justify-between text-xs font-semibold text-ink">
-                  <span>Fase Intensif (60 hari)</span>
-                  <span>Fase Lanjutan (120 hari)</span>
-                </div>
-                <div
-                  className="pulih-phase-bar mt-2.5"
-                  aria-label="Proporsi Fase Intensif 60 hari dan Fase Lanjutan 120 hari"
+          <PulihReveal>
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-5">
+                <h2
+                  id="terapi-180-heading"
+                  className="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl"
                 >
-                  <div className="pulih-phase-intensive" />
-                  <div className="pulih-phase-continuation" />
-                </div>
-                <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                  <div>
-                    <p className="font-semibold text-accent-deep">
-                      Bulan 1 sampai 2
-                    </p>
-                    <p className="mt-0.5 text-ink-2">
-                      Obat diminum setiap hari sesuai jadwal dokter untuk
-                      menekan jumlah kuman dengan cepat.
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-accent-deep">
-                      Bulan 3 sampai 6
-                    </p>
-                    <p className="mt-0.5 text-ink-2">
-                      Frekuensi harian atau hari tertentu sesuai resep dokter
-                      untuk membersihkan sisa kuman hingga sembuh tuntas.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+                  Mengapa pendampingan penuh 6 bulan menentukan kesembuhan?
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-ink-2">
+                  Mengacu pada pedoman Kemenkes RI (TOSS TBC) dan WHO,
+                  pengobatan TBC sensitif obat berlangsung dalam dua tahap
+                  berurutan selama 180 hari. Tantangan terbesar bukan hanya
+                  memulai terapi, melainkan menjaga ritme minum obat ketika
+                  kondisi tubuh mulai terasa membaik.
+                </p>
 
-            <div className="lg:col-span-7">
-              <div className="divide-y divide-rule border-y border-rule">
-                {THERAPY_PRINCIPLES.map((item, idx) => (
-                  <article
-                    key={item.title}
-                    className="grid gap-3 py-6 sm:grid-cols-12 sm:gap-5"
+                {/* Visual 2-phase timeline anatomy with mint accent sweep on hover */}
+                <div className="pulih-panel pulih-panel--hover mt-7 p-5">
+                  <div className="flex items-center justify-between text-xs font-semibold text-ink">
+                    <span>Fase Intensif (60 hari)</span>
+                    <span>Fase Lanjutan (120 hari)</span>
+                  </div>
+                  <div
+                    className="pulih-phase-bar mt-2.5"
+                    aria-label="Proporsi Fase Intensif 60 hari dan Fase Lanjutan 120 hari"
                   >
-                    <span className="pulih-mono text-lg font-medium text-accent sm:col-span-2">
-                      0{idx + 1}
-                    </span>
-                    <div className="sm:col-span-10">
-                      <h3 className="font-display text-xl font-bold text-ink">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-base leading-relaxed text-ink-2">
-                        {item.body}
+                    <div className="pulih-phase-intensive" />
+                    <div className="pulih-phase-continuation" />
+                  </div>
+                  <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                    <div>
+                      <p className="font-semibold text-accent-deep">
+                        Bulan 1 sampai 2
+                      </p>
+                      <p className="mt-0.5 text-ink-2">
+                        Obat diminum setiap hari sesuai jadwal dokter untuk
+                        menekan jumlah kuman dengan cepat.
                       </p>
                     </div>
-                  </article>
-                ))}
+                    <div>
+                      <p className="font-semibold text-accent-deep">
+                        Bulan 3 sampai 6
+                      </p>
+                      <p className="mt-0.5 text-ink-2">
+                        Frekuensi harian atau hari tertentu sesuai resep dokter
+                        untuk membersihkan sisa kuman hingga sembuh tuntas.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="divide-y divide-rule border-y border-rule">
+                  {THERAPY_PRINCIPLES.map((item, idx) => (
+                    <article
+                      key={item.title}
+                      className="pulih-row-hover grid gap-3 py-6 sm:grid-cols-12 sm:gap-5"
+                    >
+                      <span className="pulih-mono text-lg font-medium text-accent sm:col-span-2">
+                        0{idx + 1}
+                      </span>
+                      <div className="sm:col-span-10">
+                        <h3 className="font-display text-xl font-bold text-ink">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2 text-base leading-relaxed text-ink-2">
+                          {item.body}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          </PulihReveal>
         </section>
 
         {/* 3. Interactive Role Explorer on Soft Mint Band */}
@@ -260,7 +303,7 @@ export default async function HomePage() {
           aria-labelledby="alur-peran-heading"
           className="pulih-band-mint border-y border-rule py-16 lg:py-24"
         >
-          <div className="pulih-shell">
+          <PulihReveal className="pulih-shell">
             <div className="max-w-3xl">
               <h2
                 id="alur-peran-heading"
@@ -276,15 +319,20 @@ export default async function HomePage() {
             </div>
 
             <PulihRoleExplorer />
-          </div>
+          </PulihReveal>
         </section>
 
-        {/* 4. Deep Forest Anchor Band: 4-Stage Stigma-Free Escalation Flow */}
+        {/* 4. Deep Forest Anchor Band with Living Ambient Accent & Interactive Stage Hover */}
         <section
           aria-labelledby="eskalasi-heading"
           className="pulih-band-forest py-16 lg:py-24"
         >
-          <div className="pulih-shell">
+          <div className="pulih-ambient-layer" aria-hidden="true">
+            <div className="pulih-ambient-orb pulih-ambient-orb--forest" />
+            <BotanicalSproutWatermark className="pulih-ambient-leaf pulih-ambient-leaf--forest" />
+          </div>
+
+          <PulihReveal className="pulih-shell relative z-10">
             <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
                 <h2
@@ -300,12 +348,9 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <ol className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {ESCALATION_STAGES.map((stage) => (
-                <li
-                  key={stage.minute}
-                  className="border-t-2 border-accent-mint pt-5"
-                >
+                <li key={stage.minute} className="pulih-stage-item">
                   <p className="pulih-mono text-sm font-medium text-accent-mint">
                     {stage.minute}
                   </p>
@@ -318,7 +363,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
-          </div>
+          </PulihReveal>
         </section>
 
         {/* 5. Dual Asymmetric Section: Cross-Platform Access + Real Micro-Education Topics */}
@@ -326,89 +371,94 @@ export default async function HomePage() {
           aria-labelledby="platform-edukasi-heading"
           className="pulih-shell py-16 lg:py-24"
         >
-          <div className="grid gap-12 lg:grid-cols-12">
-            {/* Left: Cross-platform ledger */}
-            <div className="lg:col-span-6">
-              <h2
-                id="platform-edukasi-heading"
-                className="font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl"
-              >
-                Dirancang untuk perangkat yang sudah dimiliki keluarga
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-ink-2">
-                Tidak semua pasien atau kerabat memakai perangkat yang sama.
-                Pulih menjaga pengalaman tetap konsisten di ponsel Android,
-                iPhone (iOS), maupun komputer Puskesmas.
-              </p>
-
-              <div className="mt-8 divide-y divide-rule border-y border-rule">
-                {PLATFORM_ACCESS_ROWS.map((row) => (
-                  <div key={row.platform} className="py-5">
-                    <p className="font-display text-base font-bold text-ink">
-                      {row.platform}
-                    </p>
-                    <p className="mt-0.5 text-xs font-semibold text-accent-deep">
-                      {row.audience}
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                      {row.benefit}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right: Real micro-education catalog from @ingat-obat/shared */}
-            <div className="lg:col-span-6">
-              <div className="pulih-panel h-full p-6 sm:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-4">
-                  <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
-                    Pojok Literasi Video Mikro
-                  </h2>
-                  <span className="pulih-mono rounded-chip bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-deep">
-                    30 hingga 60 detik
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-ink-2">
-                  Materi singkat berbahasa mudah dipahami lengkap dengan
-                  takarir Bahasa Indonesia yang dapat diakses pasien dan PMO
-                  kapan saja di dalam portal.
+          <PulihReveal>
+            <div className="grid gap-12 lg:grid-cols-12">
+              {/* Left: Cross-platform ledger */}
+              <div className="lg:col-span-6">
+                <h2
+                  id="platform-edukasi-heading"
+                  className="font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl"
+                >
+                  Dirancang untuk perangkat yang sudah dimiliki keluarga
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-ink-2">
+                  Tidak semua pasien atau kerabat memakai perangkat yang sama.
+                  Pulih menjaga pengalaman tetap konsisten di ponsel Android,
+                  iPhone (iOS), maupun komputer Puskesmas.
                 </p>
 
-                <ul className="mt-5 divide-y divide-rule">
-                  {DEFAULT_EDUCATION_VIDEOS.map((video, index) => (
-                    <li key={video.id} className="py-4 first:pt-2">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-accent">
-                            Topik 0{index + 1}
-                          </p>
-                          <h3 className="mt-0.5 font-display text-base font-bold text-ink">
-                            {video.title}
-                          </h3>
-                        </div>
-                        <span className="pulih-mono shrink-0 rounded-chip bg-paper-2 px-2.5 py-1 text-xs font-medium text-ink">
-                          {video.duration_seconds} dtk
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-                        {video.description}
+                <div className="mt-8 divide-y divide-rule border-y border-rule">
+                  {PLATFORM_ACCESS_ROWS.map((row) => (
+                    <div key={row.platform} className="pulih-row-hover py-5">
+                      <p className="font-display text-base font-bold text-ink">
+                        {row.platform}
                       </p>
-                    </li>
+                      <p className="mt-0.5 text-xs font-semibold text-accent-deep">
+                        {row.audience}
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-2">
+                        {row.benefit}
+                      </p>
+                    </div>
                   ))}
-                </ul>
+                </div>
+              </div>
 
-                <div className="mt-5 border-t border-rule pt-5">
-                  <Link
-                    href="/login"
-                    className="pulih-btn w-full !min-h-[46px] !text-sm"
-                  >
-                    Masuk untuk Membuka Pojok Edukasi
-                  </Link>
+              {/* Right: Real micro-education catalog from @ingat-obat/shared */}
+              <div className="lg:col-span-6">
+                <div className="pulih-panel pulih-panel--hover h-full p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-4">
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
+                      Pojok Literasi Video Mikro
+                    </h2>
+                    <span className="pulih-mono rounded-chip bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-deep">
+                      30 hingga 60 detik
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                    Materi singkat berbahasa mudah dipahami lengkap dengan
+                    takarir Bahasa Indonesia yang dapat diakses pasien dan PMO
+                    kapan saja di dalam portal.
+                  </p>
+
+                  <ul className="mt-5 divide-y divide-rule">
+                    {DEFAULT_EDUCATION_VIDEOS.map((video, index) => (
+                      <li
+                        key={video.id}
+                        className="pulih-row-hover py-4 first:pt-3"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-accent">
+                              Topik 0{index + 1}
+                            </p>
+                            <h3 className="mt-0.5 font-display text-base font-bold text-ink">
+                              {video.title}
+                            </h3>
+                          </div>
+                          <span className="pulih-mono shrink-0 rounded-chip bg-paper-2 px-2.5 py-1 text-xs font-medium text-ink">
+                            {video.duration_seconds} dtk
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                          {video.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-5 border-t border-rule pt-5">
+                    <Link
+                      href="/login"
+                      className="pulih-btn w-full !min-h-[46px] !text-sm"
+                    >
+                      Masuk untuk Membuka Pojok Edukasi
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </PulihReveal>
         </section>
 
         {/* 6. Real Domain FAQ Accordion (Asymmetric 4 / 8) */}
@@ -417,7 +467,7 @@ export default async function HomePage() {
           aria-labelledby="faq-heading"
           className="pulih-band-mint border-t border-rule py-16 lg:py-24"
         >
-          <div className="pulih-shell grid gap-10 lg:grid-cols-12">
+          <PulihReveal className="pulih-shell grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <h2
                 id="faq-heading"
@@ -440,7 +490,7 @@ export default async function HomePage() {
             <div className="lg:col-span-8">
               <PulihFaqAccordion />
             </div>
-          </div>
+          </PulihReveal>
         </section>
 
         {/* 7. Medical Boundary & Action Strip */}
@@ -448,7 +498,7 @@ export default async function HomePage() {
           aria-labelledby="catatan-medis-ringkas"
           className="pulih-band-forest py-14 lg:py-16"
         >
-          <div className="pulih-shell flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="pulih-shell relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-3xl">
               <p className="pulih-mono text-xs font-medium text-accent-mint">
                 Batasan Medis Pulih
@@ -508,7 +558,7 @@ export default async function HomePage() {
               <li>
                 <a
                   href="#edukasi-tbc"
-                  className="text-ink-2 hover:text-accent-deep hover:underline"
+                  className="text-ink-2 transition-colors hover:text-accent-deep hover:underline"
                 >
                   Terapi TBC 180 Hari
                 </a>
@@ -516,7 +566,7 @@ export default async function HomePage() {
               <li>
                 <a
                   href="#cara-kerja"
-                  className="text-ink-2 hover:text-accent-deep hover:underline"
+                  className="text-ink-2 transition-colors hover:text-accent-deep hover:underline"
                 >
                   Alur 3 Peran
                 </a>
@@ -524,7 +574,7 @@ export default async function HomePage() {
               <li>
                 <a
                   href="#tanya-jawab"
-                  className="text-ink-2 hover:text-accent-deep hover:underline"
+                  className="text-ink-2 transition-colors hover:text-accent-deep hover:underline"
                 >
                   Tanya Jawab
                 </a>
@@ -540,7 +590,7 @@ export default async function HomePage() {
               <li>
                 <Link
                   href="/login"
-                  className="text-ink-2 hover:text-accent-deep hover:underline"
+                  className="text-ink-2 transition-colors hover:text-accent-deep hover:underline"
                 >
                   Masuk ke Akun
                 </Link>
@@ -548,7 +598,7 @@ export default async function HomePage() {
               <li>
                 <Link
                   href="/register"
-                  className="text-ink-2 hover:text-accent-deep hover:underline"
+                  className="text-ink-2 transition-colors hover:text-accent-deep hover:underline"
                 >
                   Daftar Pasien atau PMO
                 </Link>
@@ -556,7 +606,7 @@ export default async function HomePage() {
               <li>
                 <Link
                   href="/about"
-                  className="text-ink-2 hover:text-accent-deep hover:underline"
+                  className="text-ink-2 transition-colors hover:text-accent-deep hover:underline"
                 >
                   Tentang, Referensi, & Kredit
                 </Link>
@@ -565,6 +615,6 @@ export default async function HomePage() {
           </div>
         </div>
       </footer>
-    </div>
+    </PulihMotionShell>
   );
 }

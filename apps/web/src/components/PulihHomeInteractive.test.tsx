@@ -4,6 +4,8 @@ import { PublicHeader } from './PublicHeader';
 import {
   PulihFaqAccordion,
   PulihHeroSimulator,
+  PulihMotionShell,
+  PulihMotionToggle,
   PulihRoleExplorer,
 } from './PulihHomeInteractive';
 
@@ -85,5 +87,30 @@ describe('Pulih interactive home & header controls (R-26, R-32, R-35)', () => {
     expect(screen.getByText(/safari atau chrome/i)).toBeInTheDocument();
 
     expect(container.textContent).not.toContain('\u2014');
+  });
+
+  it('pauses and resumes continuous ambient background motion on toggle click (R-39)', () => {
+    const { container } = render(
+      <PulihMotionShell>
+        <PulihMotionToggle />
+      </PulihMotionShell>,
+    );
+
+    const shell = container.querySelector('[data-motion]');
+    expect(shell).toHaveAttribute('data-motion', 'playing');
+
+    const toggle = screen.getByRole('button', { name: /jeda animasi latar/i });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(toggle);
+    expect(shell).toHaveAttribute('data-motion', 'paused');
+    expect(
+      screen.getByRole('button', { name: /putar animasi latar/i }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /putar animasi latar/i }),
+    );
+    expect(shell).toHaveAttribute('data-motion', 'playing');
   });
 });

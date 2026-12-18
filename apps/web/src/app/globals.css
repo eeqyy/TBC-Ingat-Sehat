@@ -1,7 +1,7 @@
 /* Hallmark · shape: Editorial Clinical Guide · genre: editorial · theme: Pulih Brand (custom from logo #7CCBA3 / #2F6F52 / #4A6B5B) · redesign: full
- * hero: Asymmetric Split + Live Interactive Preview · nav: edge-aligned sticky bar with mobile drawer · footer: asymmetric brand mast · imagery: Pulih SVG logo + interactive product preview · signature: live 3-role Pulih daily schedule simulator in hero · dial: ENERGY 2 / RHYTHM 3 / MOTION 2
+ * hero: Asymmetric Split + Animated Botanical Canopy + Live Interactive Preview · nav: edge-aligned sticky bar with mobile drawer · footer: asymmetric brand mast · imagery: Pulih SVG logo + botanical leaf geometry + interactive product preview · signature: live 3-role Pulih daily schedule simulator over drifting mint canopy · dial: ENERGY 3 / RHYTHM 3 / MOTION 2
  * axes: light/geometric-humanist/botanical-mint-forest · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · anchored directly to Pulih logo palette (#7CCBA3, #2F6F52, #4A6B5B), replaced minimalist sparse home with asymmetric editorial clinical guide, interactive hero preview, role explorer, and real TB FAQ */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · added living botanical background drift with accessible pause control (R-39), tactile hover lift & accent sweep on cards/rows/buttons, and subtle scroll reveals using GPU-only transform and opacity */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
@@ -46,19 +46,164 @@
   padding-inline: var(--gutter);
 }
 
-/* Subtle top botanical wash tied to Pulih #7CCBA3 sprout motif (single hierarchy wash on hero only) */
+/* Living botanical hero stage with moving mint daylight & leaf silhouettes */
 .pulih-hero-backdrop {
   position: relative;
+  overflow: hidden;
   background-color: var(--color-paper);
-  background-image: radial-gradient(
-    ellipse 62% 58% at 86% 18%,
-    color-mix(in oklab, var(--color-accent-mint) 26%, transparent) 0%,
+}
+
+.pulih-ambient-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.pulih-ambient-orb {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  will-change: transform;
+}
+
+.pulih-ambient-orb--mint {
+  top: -18%;
+  right: -8%;
+  width: 46rem;
+  height: 46rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-accent-mint) 36%, transparent) 0%,
+    color-mix(in oklab, var(--color-accent-mint) 12%, transparent) 46%,
+    transparent 72%
+  );
+  animation: pulih-drift-primary 18s var(--ease-in-out) infinite alternate;
+}
+
+.pulih-ambient-orb--sage {
+  bottom: -26%;
+  left: -10%;
+  width: 38rem;
+  height: 38rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-paper-3) 72%, transparent) 0%,
+    color-mix(in oklab, var(--color-accent-soft) 36%, transparent) 46%,
+    transparent 72%
+  );
+  animation: pulih-drift-secondary 24s var(--ease-in-out) infinite alternate;
+}
+
+.pulih-ambient-orb--forest {
+  top: -30%;
+  right: -6%;
+  width: 34rem;
+  height: 34rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-accent-mint) 22%, transparent) 0%,
     transparent 70%
   );
+  animation: pulih-drift-secondary 20s var(--ease-in-out) infinite alternate;
+}
+
+.pulih-ambient-leaf {
+  position: absolute;
+  color: color-mix(in oklab, var(--color-accent-mint) 30%, transparent);
+  will-change: transform;
+}
+
+.pulih-ambient-leaf--hero {
+  top: 8%;
+  right: 3%;
+  width: 22rem;
+  height: 22rem;
+  animation: pulih-leaf-sway 14s var(--ease-in-out) infinite alternate;
+}
+
+.pulih-ambient-leaf--forest {
+  bottom: -14%;
+  left: -2%;
+  width: 18rem;
+  height: 18rem;
+  color: color-mix(in oklab, var(--color-accent-mint) 14%, transparent);
+  animation: pulih-leaf-sway 17s var(--ease-in-out) infinite alternate-reverse;
+}
+
+/* Pausable ambient motion state controlled by user toggle (R-39) */
+[data-motion="paused"] .pulih-ambient-orb,
+[data-motion="paused"] .pulih-ambient-leaf,
+[data-motion="paused"] .pulih-sync-ring {
+  animation-play-state: paused;
+}
+
+@keyframes pulih-drift-primary {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-44px, 28px, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(24px, -18px, 0) scale(0.97);
+  }
+}
+
+@keyframes pulih-drift-secondary {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, -24px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-20px, 16px, 0) scale(0.96);
+  }
+}
+
+@keyframes pulih-leaf-sway {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  100% {
+    transform: translate3d(-16px, 14px, 0) rotate(5deg);
+  }
+}
+
+/* Calm botanical sync beacon inside live hero simulator */
+.pulih-sync-beacon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.pulih-sync-ring {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  animation: pulih-beacon-pulse 2.6s var(--ease-in-out) infinite;
+}
+
+@keyframes pulih-beacon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.38);
+    opacity: 0.45;
+  }
 }
 
 /* Deep forest anchor section for high visual contrast & rhythm change */
 .pulih-band-forest {
+  position: relative;
+  overflow: hidden;
   background-color: var(--color-forest);
   color: var(--color-accent-ink);
 }
@@ -73,13 +218,105 @@
   border-radius: var(--radius-card);
   background-color: var(--color-surface-card);
   box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
 }
 
-/* Bordered flat surface without heavy elevation */
+.pulih-surface--interactive:hover {
+  border-color: var(--color-accent-mint);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Bordered flat surface with subtle top-edge mint accent sweep on hover */
 .pulih-panel {
+  position: relative;
+  overflow: hidden;
   border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-panel);
   background-color: var(--color-surface-card);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+
+.pulih-panel--hover::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-mint));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.pulih-panel--hover:hover {
+  border-color: var(--color-accent-mint);
+  background-color: color-mix(in oklab, var(--color-surface-card) 94%, var(--color-paper-2));
+}
+
+.pulih-panel--hover:hover::before {
+  transform: scaleX(1);
+}
+
+/* Interactive editorial row hover (glides smoothly without card clutter) */
+.pulih-row-hover {
+  border-radius: var(--radius-input);
+  padding-inline: var(--space-sm);
+  margin-inline: calc(var(--space-sm) * -1);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.pulih-row-hover:hover {
+  background-color: var(--color-paper-2);
+  transform: translateX(4px);
+}
+
+/* Deep-forest escalation stage hover card */
+.pulih-stage-item {
+  border-top: 2px solid color-mix(in oklab, var(--color-accent-mint) 65%, transparent);
+  border-radius: 0 0 var(--radius-input) var(--radius-input);
+  padding: var(--space-lg) var(--space-md);
+  background-color: color-mix(in oklab, var(--color-forest-soft) 35%, transparent);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+
+.pulih-stage-item:hover {
+  transform: translateY(-5px);
+  border-top-color: var(--color-accent-mint);
+  background-color: color-mix(in oklab, var(--color-forest-soft) 78%, transparent);
+}
+
+/* Brand logo micro-spring on hover */
+.pulih-brand-logo {
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.pulih-brand-link:hover .pulih-brand-logo {
+  transform: rotate(-5deg) scale(1.06);
+}
+
+/* Scroll reveal helper (visible by default without JS, progressive glide-in with JS) */
+.pulih-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+}
+
+.js .pulih-reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
 }
 
 /* Numeric / schedule code typography */
@@ -88,7 +325,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Buttons: 1 filled primary style (#2F6F52), 1 crisp secondary outline, 1 inverted light-on-forest */
+/* Buttons: 1 filled primary style (#2F6F52), 1 crisp secondary outline, 1 inverted outline on forest */
 .pulih-btn {
   display: inline-flex;
   align-items: center;
@@ -108,10 +345,12 @@
     transform var(--dur-micro) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
     color var(--dur-micro) var(--ease-out);
 }
 
 .pulih-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
   border-color: var(--color-accent);
   background-color: var(--color-paper-2);
   color: var(--color-accent-deep);
@@ -134,9 +373,11 @@
 }
 
 .pulih-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
   border-color: var(--color-accent-deep);
   background-color: var(--color-accent-deep);
   color: var(--color-accent-ink);
+  box-shadow: var(--shadow-btn-primary-hover);
 }
 
 .pulih-btn-on-forest {
@@ -146,6 +387,7 @@
 }
 
 .pulih-btn-on-forest:hover:not(:disabled) {
+  transform: translateY(-2px);
   border-color: var(--color-accent-ink);
   background-color: var(--color-forest-soft);
   color: var(--color-accent-ink);
@@ -164,12 +406,14 @@
   white-space: nowrap;
   transition:
     background-color var(--dur-micro) var(--ease-out),
-    color var(--dur-micro) var(--ease-out);
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .pulih-nav-link:hover {
   background-color: var(--color-paper-2);
   color: var(--color-accent-deep);
+  transform: translateY(-1px);
 }
 
 .pulih-nav-link:active {
@@ -198,12 +442,14 @@
   transition:
     background-color var(--dur-micro) var(--ease-out),
     color var(--dur-micro) var(--ease-out),
-    border-color var(--dur-micro) var(--ease-out);
+    border-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .pulih-tab:hover {
   color: var(--color-ink);
   background-color: var(--color-paper-2);
+  transform: translateY(-1px);
 }
 
 .pulih-tab:active {
@@ -268,6 +514,7 @@
 .pulih-choice:hover {
   border-color: var(--color-accent);
   background-color: var(--color-paper-2);
+  transform: translateY(-2px);
 }
 
 .pulih-choice:active {
@@ -301,17 +548,23 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding-block: var(--space-md);
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-chip);
   text-align: left;
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 700;
-  transition: color var(--dur-micro) var(--ease-out);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .pulih-faq-trigger:hover {
   color: var(--color-accent-deep);
+  background-color: color-mix(in oklab, var(--color-accent-soft) 50%, transparent);
 }
 
 .pulih-faq-trigger:active {
@@ -332,16 +585,47 @@
 
 .pulih-phase-intensive {
   background-color: var(--color-accent);
+  transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
 .pulih-phase-continuation {
   background-color: var(--color-accent-mint);
+  transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.pulih-panel--hover:hover .pulih-phase-intensive,
+.pulih-panel--hover:hover .pulih-phase-continuation {
+  transform: scaleY(1.15);
+}
+
+/* Subtle dot/leaf accent badge strip */
+.pulih-fact-card {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-input);
+  background-color: color-mix(in oklab, var(--color-surface-card) 82%, var(--color-paper-2));
+  padding: var(--space-sm) var(--space-md);
+  transition:
+    transform var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+}
+
+.pulih-fact-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-accent-mint);
+  background-color: var(--color-surface-card);
 }
 
 /* Reduced motion compliance (R-39) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .pulih-ambient-orb,
+  .pulih-ambient-leaf,
+  .pulih-sync-ring {
+    animation: none !important;
   }
 
   *,

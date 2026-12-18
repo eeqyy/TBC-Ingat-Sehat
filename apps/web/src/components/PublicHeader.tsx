@@ -30,7 +30,7 @@ export function PublicHeader({ activePath }: PublicHeaderProps) {
       <div className="pulih-shell flex items-center justify-between gap-4 py-3.5">
         <Link
           href="/"
-          className="inline-flex min-h-[48px] items-center gap-3 rounded-input px-1 text-ink transition-colors hover:text-accent-deep"
+          className="pulih-brand-link inline-flex min-h-[48px] items-center gap-3 rounded-input px-1 text-ink transition-colors hover:text-accent-deep"
         >
           <img
             src="/brand/pulih-ikon.svg"
@@ -38,7 +38,7 @@ export function PublicHeader({ activePath }: PublicHeaderProps) {
             width={40}
             height={40}
             fetchPriority="high"
-            className="h-10 w-10 shrink-0 rounded-[10px]"
+            className="pulih-brand-logo h-10 w-10 shrink-0 rounded-[10px]"
           />
           <span className="flex flex-col leading-tight">
             <span className="font-display text-xl font-extrabold tracking-tight text-accent">

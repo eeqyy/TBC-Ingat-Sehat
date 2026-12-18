@@ -1,11 +1,137 @@
 'use client';
 
-import { useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import Link from 'next/link';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Pause, Play } from 'lucide-react';
 
 type PreviewRole = 'patient' | 'pmo' | 'doctor';
 type SimDoseStatus = 'pending' | 'escalated' | 'taken';
+
+interface MotionContextValue {
+  paused: boolean;
+  togglePaused: () => void;
+}
+
+const PulihMotionContext = createContext<MotionContextValue>({
+  paused: false,
+  togglePaused: () => {},
+});
+
+/**
+ * Provides a page-level motion state (`data-motion="playing" | "paused"`)
+ * so visitors can pause all continuous ambient animations at any time (R-39).
+ */
+export function PulihMotionShell({ children }: { children: ReactNode }) {
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <PulihMotionContext.Provider
+      value={{
+        paused,
+        togglePaused: () => setPaused((prev) => !prev),
+      }}
+    >
+      <div
+        data-motion={paused ? 'paused' : 'playing'}
+        className="pulih-canvas flex min-h-screen flex-col text-ink"
+      >
+        {children}
+      </div>
+    </PulihMotionContext.Provider>
+  );
+}
+
+/** Accessible button to pause or resume continuous ambient background motion. */
+export function PulihMotionToggle() {
+  const { paused, togglePaused } = useContext(PulihMotionContext);
+  const label = paused ? 'Putar animasi latar' : 'Jeda animasi latar';
+
+  return (
+    <button
+      type="button"
+      onClick={togglePaused}
+      aria-pressed={paused}
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-rule bg-transparent px-3 text-xs font-semibold text-muted transition-colors hover:border-accent hover:bg-paper-2 hover:text-accent-deep"
+    >
+      {paused ? (
+        <Play className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+      ) : (
+        <Pause className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+      )}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/**
+ * Progressive scroll-reveal wrapper: fully visible by default during SSR and without JS,
+ * and glides smoothly into view as sections enter the viewport.
+ */
+export function PulihReveal({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [revealState, setRevealState] = useState<'visible' | 'hidden'>('visible');
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      return;
+    }
+
+    document.documentElement.classList.add('js');
+    setRevealState('hidden');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setRevealState('visible');
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      data-reveal={revealState}
+      className={`pulih-reveal ${className}`.trim()}
+    >
+      {children}
+    </div>
+  );
+}
 
 interface RoleDetail {
   id: PreviewRole;
@@ -187,7 +313,7 @@ export function PulihHeroSimulator() {
   return (
     <div
       aria-label="Pratinjau interaktif alur harian Pulih"
-      className="pulih-surface border border-rule p-5 sm:p-6"
+      className="pulih-surface pulih-surface--interactive border border-rule p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex items-center gap-2.5">
@@ -288,7 +414,10 @@ export function PulihHeroSimulator() {
 
         <div className="pulih-divider-dashed mt-4 flex items-center justify-between gap-2 pt-3 text-xs text-muted">
           <span>{currentStatus.timeNote}</span>
-          <span className="pulih-mono text-accent-deep">Realtime sync</span>
+          <span className="pulih-sync-beacon pulih-mono text-accent-deep">
+            <span className="pulih-sync-ring" aria-hidden="true" />
+            Realtime sync
+          </span>
         </div>
       </div>
 
@@ -376,7 +505,7 @@ export function PulihRoleExplorer() {
         role="tabpanel"
         id={`role-panel-${selected.id}`}
         aria-labelledby={`role-tab-${selected.id}`}
-        className="mt-6 grid gap-8 rounded-card border border-rule bg-surface-card p-6 sm:p-8 lg:grid-cols-12 lg:p-10"
+        className="pulih-panel pulih-panel--hover mt-6 grid gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:p-10"
       >
         <div className="flex flex-col justify-between lg:col-span-5">
           <div>
@@ -405,7 +534,7 @@ export function PulihRoleExplorer() {
           {selected.capabilities.map((cap, index) => (
             <li
               key={cap.title}
-              className="grid gap-2 py-4 first:pt-4 last:pb-0 sm:grid-cols-12 sm:gap-4 lg:first:pt-0"
+              className="pulih-row-hover grid gap-2 py-4 first:pt-4 last:pb-2 sm:grid-cols-12 sm:gap-4 lg:first:pt-2"
             >
               <span className="pulih-mono text-sm font-medium text-accent sm:col-span-2">
                 0{index + 1}
@@ -456,7 +585,7 @@ export function PulihFaqAccordion() {
             {isOpen ? (
               <div
                 id={`${item.id}-panel`}
-                className="pb-5 pr-8 text-base leading-relaxed text-ink-2"
+                className="pb-5 pl-2 pr-8 text-base leading-relaxed text-ink-2"
               >
                 {item.answer}
               </div>
